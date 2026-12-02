@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
                     }
                     startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${lead.mobile}")))
                 },
-                onUpdateCall = { call -> lifecycleScope.launch { database.calls().update(call) } },
+                onUpdateCall = { call -> lifecycleScope.launch { database.calls().append(call) } },
                 onCreateBackup = { uri ->
                     lifecycleScope.launch {
                         runCatching {
