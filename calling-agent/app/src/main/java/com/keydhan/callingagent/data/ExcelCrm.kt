@@ -30,6 +30,8 @@ object ExcelCrm {
                     leadId = id,
                     customerName = cell(row, "customer_name", "customer name", "name"),
                     mobile = mobile,
+                    customerId = cell(row, "customer_id", "customer id", "cust_id", "cif"),
+                    address = cell(row, "address", "customer_address"),
                     product = cell(row, "product", "loan_product", "loan / product"),
                     status = cell(row, "status").ifBlank { "New" },
                     remarks = cell(row, "remarks", "remark"),
@@ -44,14 +46,14 @@ object ExcelCrm {
     fun exportLeads(leads: List<LeadEntity>, output: OutputStream) {
         XSSFWorkbook().use { book ->
             val sheet = book.createSheet("CRM")
-            val headers = listOf("Lead_ID", "Customer_Name", "Mobile", "Product", "Status", "Remarks", "Follow_Up")
+            val headers = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Follow_Up")
             sheet.createRow(0).also { row ->
                 headers.forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
             }
             leads.forEachIndexed { index, lead ->
                 sheet.createRow(index + 1).also { row ->
                     listOf(
-                        lead.leadId, lead.customerName, lead.mobile, lead.product,
+                        lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product,
                         lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty()
                     ).forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
                 }
