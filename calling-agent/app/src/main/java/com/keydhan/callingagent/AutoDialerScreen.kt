@@ -64,7 +64,7 @@ fun AutoDialerScreen(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("KEYDHAN SIM AUTO DIALER", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Text("Queue: ${queue.size} leads • Call records: $savedCalls • Position: ${if (queue.isEmpty()) 0 else position + 1}")
-        LinearProgressIndicator(progress = { if (queue.isEmpty()) 0f else (position + 1).toFloat() / queue.size }, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(progress = if (queue.isEmpty()) 0f else (position + 1).toFloat() / queue.size, modifier = Modifier.fillMaxWidth())
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (current == null) {
@@ -121,6 +121,7 @@ fun AutoDialerScreen(
                         ))
                         activeCallId = null
                         pendingLead = null
+                        if (position < queue.lastIndex) position++
                         response = ""
                         notes = ""
                         outcome = "Connected"
