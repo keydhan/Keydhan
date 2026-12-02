@@ -210,11 +210,41 @@ private fun KeyDhanApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Follow-ups", "AI Assist").forEach { item ->
+                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Follow-ups", "AI Assist").forEach { item ->
                         FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
                 when (selected) {
+                    "Dashboard" -> {
+                        val attemptedIds = calls.map { it.leadId }.toSet()
+                        val connectedWords = listOf("connected", "interested", "callback", "call back", "talked", "answered", "converted")
+                        val notConnectedWords = listOf("no answer", "not picked", "busy", "unreachable", "failed", "switched off")
+                        val connectedIds = calls.filter { call -> connectedWords.any { call.outcome.contains(it, true) || call.customerResponse.contains(it, true) || call.summary.contains(it, true) } }.map { it.leadId }.toSet()
+                        val notConnectedIds = calls.filter { call -> notConnectedWords.any { call.outcome.contains(it, true) || call.customerResponse.contains(it, true) || call.summary.contains(it, true) } }.map { it.leadId }.toSet()
+                        val nonAttempted = leads.count { it.leadId !in attemptedIds }
+                        val attempted = leads.size - nonAttempted
+                        val connected = leads.count { it.leadId in connectedIds }
+                        val notConnected = leads.count { it.leadId in notConnectedIds && it.leadId !in connectedIds }
+                        val callbacks = leads.count { lead -> lead.status.contains("callback", true) || lead.remarks.contains("call back", true) || lead.remarks.contains("callback", true) }
+                        val converted = leads.count { it.status.contains("converted", true) }
+                        Text("Calling Performance Dashboard", style = MaterialTheme.typography.titleLarge)
+                        Text("Live summary from locally saved leads, call log and remarks. Dialer opened is not treated as a confirmed connection.")
+                        val metrics = listOf("Total Leads" to leads.size, "Non-Attempted" to nonAttempted, "Attempted" to attempted, "Connected (remark match)" to connected, "Not Connected (remark match)" to notConnected, "Callback" to callbacks, "Converted" to converted)
+                        metrics.chunked(2).forEach { pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                pair.forEach { (label, count) ->
+                                    Card(Modifier.weight(1f)) {
+                                        Column(Modifier.padding(12.dp)) {
+                                            Text(count.toString(), style = MaterialTheme.typography.headlineMedium)
+                                            Text(label, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                        Text("AI-style remarks scan is a keyword-based preliminary classification in this offline version; ambiguous remarks need manual review.")
+                    }
                     "Add Lead" -> {
                         OutlinedTextField(customer, { customer = it }, label = { Text("Customer name") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(mobile, { mobile = it }, label = { Text("Mobile number") }, modifier = Modifier.fillMaxWidth())
