@@ -5,7 +5,6 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
-import com.google.ai.edge.litertlm.Contents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -22,6 +21,10 @@ class LocalLlmChat private constructor(
 ) : Closeable {
     fun ask(prompt: String): Flow<com.google.ai.edge.litertlm.Message> =
         conversation.sendMessageAsync(prompt)
+
+    fun cancelGeneration() {
+        runCatching { conversation.cancelProcess() }
+    }
 
     override fun close() {
         conversation.close()
@@ -45,7 +48,6 @@ class LocalLlmChat private constructor(
                     engine,
                     engine.createConversation(
                         ConversationConfig(
-                            systemInstruction = Contents.of("You are KeyDhan Local AI. Reply in the user's language, preferably Hindi. Be direct and concise. Do not reveal hidden reasoning. Give short practical answers."),
                             thinkingConfig = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0),
                             maxOutputToken = 128
                         )
