@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.KeyDhanCallingAgent" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/keydhan_navy</item>
+        <item name="colorPrimaryVariant">@color/keydhan_navy_light</item>
+        <item name="colorOnPrimary">@color/surface_white</item>
+        <item name="colorSecondary">@color/keydhan_gold</item>
+        <item name="colorSecondaryVariant">@color/keydhan_gold_light</item>
+        <item name="colorOnSecondary">@color/keydhan_navy</item>
+        <item name="android:colorAccent">@color/keydhan_gold</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/keydhan_navy</item>
+        <item name="android:navigationBarColor">@color/keydhan_navy</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/screen_background</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
