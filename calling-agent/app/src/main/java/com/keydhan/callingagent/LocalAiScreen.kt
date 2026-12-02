@@ -14,6 +14,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collect
 import java.io.File
@@ -31,6 +34,7 @@ fun LocalAiScreen() {
     var answer by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Checking for a previously imported model...") }
     var busy by remember { mutableStateOf(false) }
+    var generationJob by remember { mutableStateOf<Job?>(null) }
 
     // Restore the model filename from app-private storage. The model itself is copied
     // into filesDir, so no temporary Storage Access Framework URI permission is needed.
@@ -119,6 +123,17 @@ fun LocalAiScreen() {
             modifier = Modifier.fillMaxWidth()
         ) { Text("LOAD MODEL") }
         Text(status, style = MaterialTheme.typography.bodySmall)
+        if (busy && chat != null) {
+            OutlinedButton(
+                onClick = {
+                    chat?.cancelGeneration()
+                    generationJob?.cancel()
+                    busy = false
+                    status = "Generation cancelled. You can try a shorter question."
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("CANCEL RESPONSE") }
+        }
         OutlinedTextField(
             value = prompt,
             onValueChange = { prompt = it },
@@ -131,15 +146,31 @@ fun LocalAiScreen() {
                 val active = chat ?: return@Button
                 val question = prompt.trim()
                 if (question.isNotBlank()) {
-                    scope.launch {
+                    generationJob = scope.launch {
                         busy = true
                         answer = ""
-                        runCatching {
-                            active.ask(question).collect { message ->
-                                answer += message.toString()
+                        status = "Generating reply on this phone..."
+                        try {
+                            withTimeout(60_000L) {
+                                active.ask(question).collect { message ->
+                                    val chunk = message.toString()
+                                    if (chunk.isNotEmpty()) answer += chunk
+                                }
                             }
-                        }.onFailure { answer = "Generation failed: ${it.message}" }
-                        busy = false
+                            status = if (answer.isBlank()) {
+                                "No text response received. Check model compatibility and try a shorter prompt."
+                            } else {
+                                "Reply ready."
+                            }
+                        } catch (timeout: TimeoutCancellationException) {
+                            active.cancelGeneration()
+                            status = "Response timed out after 60 seconds. Try again with a shorter question."
+                        } catch (error: Throwable) {
+                            status = "Generation failed: ${error.message ?: "Unknown LiteRT-LM error"}"
+                        } finally {
+                            busy = false
+                            generationJob = null
+                        }
                     }
                 }
             },
