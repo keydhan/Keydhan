@@ -19,7 +19,7 @@ object BackupExcel {
             leads.createRow(0).also { r -> leadHeaders.forEachIndexed { i, v -> r.createCell(i).setCellValue(v) } }
             snapshot.leads.forEachIndexed { n, lead ->
                 leads.createRow(n + 1).also { r ->
-                    listOf(lead.leadId, "", lead.customerName, lead.mobile, "", lead.product, lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty(), lead.updatedAt.toString())
+                    listOf(lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product, lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty(), lead.updatedAt.toString())
                         .forEachIndexed { i, v -> r.createCell(i).setCellValue(v) }
                 }
             }
@@ -62,8 +62,8 @@ object BackupExcel {
                 val id = v.getOrNull(0).orEmpty()
                 val mobile = v.getOrNull(3).orEmpty()
                 if (id.isBlank() || mobile.isBlank()) null else LeadEntity(
-                    leadId = id, customerName = v.getOrNull(2).orEmpty(), mobile = mobile,
-                    product = v.getOrNull(5).orEmpty(), status = v.getOrNull(6).orEmpty(),
+                    leadId = id, customerId = v.getOrNull(1).orEmpty(), customerName = v.getOrNull(2).orEmpty(), mobile = mobile,
+                    address = v.getOrNull(4).orEmpty(), product = v.getOrNull(5).orEmpty(), status = v.getOrNull(6).orEmpty(),
                     remarks = v.getOrNull(7).orEmpty(), followUpAt = v.getOrNull(8)?.toLongOrNull(),
                     updatedAt = v.getOrNull(9)?.toLongOrNull() ?: System.currentTimeMillis()
                 )
