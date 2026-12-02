@@ -269,8 +269,22 @@ private fun KeyDhanApp(
                         val notConnected = leads.count { it.leadId in notConnectedIds && it.leadId !in connectedIds }
                         val callbacks = leads.count { lead -> lead.status.contains("callback", true) || lead.remarks.contains("call back", true) || lead.remarks.contains("callback", true) }
                         val converted = leads.count { it.status.contains("converted", true) }
-                        Text("Calling Performance Dashboard", style = MaterialTheme.typography.titleLarge)
-                        Text("Live summary from locally saved leads, call log and remarks. Dialer opened is not treated as a confirmed connection.")
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF172B4D))
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("WELCOME TO KEYDHAN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text("Your Calling Command Centre", style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White)
+                                Text("Manage leads, track conversations and stay on top of follow-ups.", style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color(0xFFD6DEEA))
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { selected = "Add Lead" }) { Text("+ ADD LEAD") }
+                                    OutlinedButton(onClick = { selected = "My CRM" }) { Text("OPEN CRM") }
+                                }
+                            }
+                        }
+                        Text("PERFORMANCE OVERVIEW", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text("Live summary from locally saved leads, call log and remarks. Dialer opened is not treated as a confirmed connection.", style = MaterialTheme.typography.bodySmall)
                         val metrics = listOf("All" to leads.size, "Non-Attempted" to nonAttempted, "Attempted" to attempted, "Connected" to connected, "Not Connected" to notConnected, "Callback" to callbacks, "Converted" to converted)
                         metrics.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
