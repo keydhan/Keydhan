@@ -176,6 +176,8 @@ private fun KeyDhanApp(
     onRestoreBackup: (Uri) -> Unit
 ) {
     var selected by remember { mutableStateOf("Dashboard") }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
     var dashboardFilter by remember { mutableStateOf("All") }
     var search by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
@@ -210,39 +212,46 @@ private fun KeyDhanApp(
         background = androidx.compose.ui.graphics.Color(0xFF0B1730),
         surface = androidx.compose.ui.graphics.Color(0xFF142544)
     )) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                ModalDrawerSheet {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("KeyDhan™", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                        Text("CALLING AGENT", style = MaterialTheme.typography.labelMedium)
+                        Text("Your business command centre", style = MaterialTheme.typography.bodySmall)
+                    }
+                    HorizontalDivider()
+                    Text("WORKSPACE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    listOf("Dashboard", "My CRM", "Add Lead", "Follow-ups", "Call Log").forEach { item ->
+                        NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
+                            onClick = { selected = item; drawerScope.launch { drawerState.close() } },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
+                    }
+                    Text("TOOLS & INTELLIGENCE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    listOf("Excel", "Backup", "Remarks Review", "AI Assist", "Local AI").forEach { item ->
+                        NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
+                            onClick = { selected = item; drawerScope.launch { drawerState.close() } },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text("KEYDHAN • GOLD & NAVY", modifier = Modifier.padding(20.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        ) {
         Scaffold(topBar = {
             TopAppBar(
                 navigationIcon = {
-                    if (selected != "Dashboard") {
-                        TextButton(onClick = { selected = "Dashboard" }) { Text("← BACK") }
-                    }
+                    TextButton(onClick = { drawerScope.launch { drawerState.open() } }) { Text("☰ MENU") }
                 },
-                title = { Text("KeyDhan™ Calling Agent") }
+                title = { Column { Text("KeyDhan™"); Text("CALLING AGENT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) } }
             )
         }) { pad ->
             Column(
                 Modifier.fillMaxSize().padding(pad).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Remarks Review", "Follow-ups", "AI Assist", "Local AI")
-                        .chunked(2).forEach { items ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items.forEach { item ->
-                                    FilterChip(
-                                        selected = selected == item,
-                                        onClick = { selected = item },
-                                        label = { Text(item, maxLines = 1) },
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-                                if (items.size == 1) Spacer(Modifier.weight(1f))
-                            }
-                        }
-                }
+
                 when (selected) {
                     "Dashboard" -> {
                         val leadAssessments = leads.associate { it.leadId to RemarksClassifier.classify(it.remarks) }
@@ -497,6 +506,7 @@ private fun KeyDhanApp(
                     )
                 }
             }
+        }
         }
     }
 }
