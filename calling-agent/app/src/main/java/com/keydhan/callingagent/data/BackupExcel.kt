@@ -2,6 +2,7 @@ package com.keydhan.callingagent.data
 
 import org.apache.poi.ss.usermodel.DataFormatter
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import org.json.JSONObject
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -15,11 +16,11 @@ object BackupExcel {
     fun export(snapshot: CrmBackup, output: OutputStream) {
         XSSFWorkbook().use { book ->
             val leads = book.createSheet("Leads")
-            val leadHeaders = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Follow_Up_At", "Updated_At")
+            val leadHeaders = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Follow_Up_At", "Updated_At", "Custom_Fields_JSON")
             leads.createRow(0).also { r -> leadHeaders.forEachIndexed { i, v -> r.createCell(i).setCellValue(v) } }
             snapshot.leads.forEachIndexed { n, lead ->
                 leads.createRow(n + 1).also { r ->
-                    listOf(lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product, lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty(), lead.updatedAt.toString())
+                    listOf(lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product, lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty(), lead.updatedAt.toString(), lead.customFields)
                         .forEachIndexed { i, v -> r.createCell(i).setCellValue(v) }
                 }
             }
@@ -65,7 +66,8 @@ object BackupExcel {
                     leadId = id, customerId = v.getOrNull(1).orEmpty(), customerName = v.getOrNull(2).orEmpty(), mobile = mobile,
                     address = v.getOrNull(4).orEmpty(), product = v.getOrNull(5).orEmpty(), status = v.getOrNull(6).orEmpty(),
                     remarks = v.getOrNull(7).orEmpty(), followUpAt = v.getOrNull(8)?.toLongOrNull(),
-                    updatedAt = v.getOrNull(9)?.toLongOrNull() ?: System.currentTimeMillis()
+                    updatedAt = v.getOrNull(9)?.toLongOrNull() ?: System.currentTimeMillis(),
+                    customFields = v.getOrNull(10)?.takeIf { it.isNotBlank() } ?: "{}"
                 )
             }
             val calls = rows("Call_History").mapNotNull { v ->
