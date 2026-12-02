@@ -11,8 +11,8 @@ android {
         applicationId = "com.keydhan.callingagent"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.8.0"
+        versionCode = 9
+        versionName = "0.9.0"
     }
     buildFeatures { compose = true }
 }
@@ -29,5 +29,5 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("org.apache.poi:poi-ooxml:5.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.0")
 }
