@@ -147,7 +147,6 @@ private fun KeyDhanApp(
     var editStatus by remember { mutableStateOf("New") }
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
-    val followUpPickerState = rememberDatePickerState(initialSelectedDateMillis = editFollowUpAt ?: System.currentTimeMillis())
     var editingCall by remember { mutableStateOf<CallHistoryEntity?>(null) }
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
@@ -263,11 +262,14 @@ private fun KeyDhanApp(
                 }
                 Text("SIM calling opens the Android dialer. Review the number, choose SIM and tap call.")
                 if (showFollowUpPicker) {
-                    DatePickerDialog(
-                        onDismissRequest = { showFollowUpPicker = false },
-                        confirmButton = { TextButton(onClick = { editFollowUpAt = followUpPickerState.selectedDateMillis; showFollowUpPicker = false }) { Text("SET DATE") } },
-                        dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
-                    ) { DatePicker(state = followUpPickerState) }
+                    key(editFollowUpAt) {
+                        val pickerState = rememberDatePickerState(initialSelectedDateMillis = editFollowUpAt ?: System.currentTimeMillis())
+                        DatePickerDialog(
+                            onDismissRequest = { showFollowUpPicker = false },
+                            confirmButton = { TextButton(onClick = { editFollowUpAt = pickerState.selectedDateMillis; showFollowUpPicker = false }) { Text("SET DATE") } },
+                            dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
+                        ) { DatePicker(state = pickerState) }
+                    }
                 }
                 editingCall?.let { call ->
                     AlertDialog(
