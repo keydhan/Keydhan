@@ -296,7 +296,7 @@ private fun KeyDhanApp(
                                 Text(lead.mobile)
                                 OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
                                 OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
-                                OutlinedButton(onClick = { followUpPickerState.selectedDateMillis = editFollowUpAt ?: System.currentTimeMillis(); showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE" else "CHANGE FOLLOW-UP DATE") }
+                                OutlinedButton(onClick = { showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE" else "CHANGE FOLLOW-UP DATE") }
                                 if (editFollowUpAt != null) {
                                     Text("Selected: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(editFollowUpAt!!))}")
                                     TextButton(onClick = { editFollowUpAt = null }) { Text("CLEAR FOLLOW-UP") }
