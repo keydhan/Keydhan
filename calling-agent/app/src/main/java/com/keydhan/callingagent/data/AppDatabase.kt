@@ -8,6 +8,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -48,16 +50,23 @@ interface KnowledgeDao {
     suspend fun getAll(): List<KnowledgeEntryEntity>
 }
 
-@Database(entities = [LeadEntity::class, CallHistoryEntity::class, KnowledgeEntryEntity::class], version = 1, exportSchema = false)
+@Database(entities = [LeadEntity::class, CallHistoryEntity::class, KnowledgeEntryEntity::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun leads(): LeadDao
     abstract fun calls(): CallHistoryDao
     abstract fun knowledge(): KnowledgeDao
 
     companion object {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE leads ADD COLUMN customerId TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE leads ADD COLUMN address TEXT NOT NULL DEFAULT ''")
+            }
+        }
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "keydhan_crm.db")
+                .addMigrations(MIGRATION_1_2)
                 .build().also { INSTANCE = it }
         }
     }
