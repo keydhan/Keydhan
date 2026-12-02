@@ -39,13 +39,6 @@ class MainActivity : ComponentActivity() {
             val leads by database.leads().observeLeads().collectAsState(initial = emptyList())
             val calls by database.calls().observeCalls().collectAsState(initial = emptyList())
 
-            LaunchedEffect(leads.size) {
-                if (leads.isEmpty()) {
-                    database.leads().upsert(LeadEntity("sample-9876543210", "Sample Customer", "9876543210", "Personal Loan"))
-                    database.leads().upsert(LeadEntity("demo-9876501234", "Demo Lead", "9876501234", "Business Loan"))
-                }
-            }
-
             KeyDhanApp(
                 leads = leads,
                 calls = calls,
