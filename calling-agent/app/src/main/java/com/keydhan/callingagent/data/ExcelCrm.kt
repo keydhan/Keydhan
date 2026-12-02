@@ -2,6 +2,8 @@ package com.keydhan.callingagent.data
 
 import org.apache.poi.ss.usermodel.DataFormatter
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import org.json.JSONObject
+import org.json.JSONException
 import java.io.InputStream
 import java.io.OutputStream
 
@@ -13,9 +15,8 @@ object ExcelCrm {
             if (sheet.physicalNumberOfRows < 2) return emptyList()
             val formatter = DataFormatter()
             val header = sheet.getRow(0) ?: return emptyList()
-            val columns = (0 until header.lastCellNum.toInt().coerceAtLeast(0)).associateBy {
-                normalize(formatter.formatCellValue(header.getCell(it)))
-            }
+            val headerNames = (0 until header.lastCellNum.toInt().coerceAtLeast(0)).associateWith { formatter.formatCellValue(header.getCell(it)).trim() }
+            val columns = headerNames.entries.associate { normalize(it.value) to it.key }
             fun cell(row: org.apache.poi.ss.usermodel.Row, vararg keys: String): String {
                 val index = keys.firstNotNullOfOrNull { columns[normalize(it)] } ?: return ""
                 return formatter.formatCellValue(row.getCell(index)).trim()
@@ -26,12 +27,22 @@ object ExcelCrm {
                     .filter { it.isDigit() }
                 if (mobile.isBlank()) return@mapNotNull null
                 val id = cell(row, "lead_id", "lead id", "id").ifBlank { mobile }
+                val known = setOf("lead_id", "id", "customer_name", "name", "mobile", "phone", "mobile_number", "phone_number", "customer_id", "cust_id", "cif", "address", "customer_address", "product", "loan_product", "loan_/_product", "status", "remarks", "remark", "follow_up", "follow_up_date", "followup_date")
+                val extras = JSONObject()
+                headerNames.forEach { (columnIndex, originalHeader) ->
+                    val key = normalize(originalHeader)
+                    if (key.isNotBlank() && key !in known) {
+                        val value = formatter.formatCellValue(row.getCell(columnIndex)).trim()
+                        if (value.isNotBlank()) extras.put(originalHeader, value)
+                    }
+                }
                 LeadEntity(
                     leadId = id,
                     customerName = cell(row, "customer_name", "customer name", "name"),
                     mobile = mobile,
                     customerId = cell(row, "customer_id", "customer id", "cust_id", "cif"),
                     address = cell(row, "address", "customer_address"),
+                    customFields = extras.toString(),
                     product = cell(row, "product", "loan_product", "loan / product"),
                     status = cell(row, "status").ifBlank { "New" },
                     remarks = cell(row, "remarks", "remark"),
@@ -46,7 +57,10 @@ object ExcelCrm {
     fun exportLeads(leads: List<LeadEntity>, output: OutputStream) {
         XSSFWorkbook().use { book ->
             val sheet = book.createSheet("CRM")
-            val headers = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Follow_Up")
+            val customHeaders = leads.flatMap { lead ->
+                runCatching { JSONObject(lead.customFields).keys().asSequence().toList() }.getOrDefault(emptyList())
+            }.distinct()
+            val headers = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Follow_Up") + customHeaders
             sheet.createRow(0).also { row ->
                 headers.forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
             }
@@ -55,6 +69,7 @@ object ExcelCrm {
                     listOf(
                         lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product,
                         lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty()
+                    ) + customHeaders.map { key -> runCatching { JSONObject(lead.customFields).optString(key) }.getOrDefault("") }
                     ).forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
                 }
             }
