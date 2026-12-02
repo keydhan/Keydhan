@@ -1,0 +1,53 @@
+package com.keydhan.callingagent.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LeadDao {
+    @Query("SELECT * FROM leads ORDER BY updatedAt DESC")
+    fun observeLeads(): Flow<List<LeadEntity>>
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(lead: LeadEntity)
+    @Query("SELECT * FROM leads WHERE leadId = :id LIMIT 1")
+    suspend fun get(id: String): LeadEntity?
+}
+
+@Dao
+interface CallHistoryDao {
+    @Query("SELECT * FROM call_history ORDER BY callAt DESC")
+    fun observeCalls(): Flow<List<CallHistoryEntity>>
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun append(call: CallHistoryEntity)
+}
+
+@Dao
+interface KnowledgeDao {
+    @Query("SELECT * FROM knowledge_entries WHERE approved = 1 ORDER BY createdAt DESC")
+    fun approvedEntries(): Flow<List<KnowledgeEntryEntity>>
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(entry: KnowledgeEntryEntity)
+}
+
+@Database(entities = [LeadEntity::class, CallHistoryEntity::class, KnowledgeEntryEntity::class], version = 1, exportSchema = false)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun leads(): LeadDao
+    abstract fun calls(): CallHistoryDao
+    abstract fun knowledge(): KnowledgeDao
+
+    companion object {
+        @Volatile private var INSTANCE: AppDatabase? = null
+        fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
+            INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "keydhan_crm.db")
+                .build().also { INSTANCE = it }
+        }
+    }
+}
