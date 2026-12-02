@@ -44,8 +44,9 @@ fun LocalAiScreen() {
         }
     }
 
-    DisposableEffect(Unit) {
-        onDispose { chat?.close() }
+    DisposableEffect(chat) {
+        val activeChat = chat
+        onDispose { activeChat?.close() }
     }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -61,7 +62,6 @@ fun LocalAiScreen() {
                     status = "Loading model. This may take several seconds..."
                     runCatching {
                         val loaded = LocalLlmChat.open(File(path))
-                        chat?.close()
                         chat = loaded
                         status = "Model loaded. Ask a question below."
                     }.onFailure { status = "Model load failed: ${it.message}" }
