@@ -8,8 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -226,13 +224,24 @@ private fun KeyDhanApp(
                 Modifier.fillMaxSize().padding(pad).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Remarks Review", "Follow-ups", "AI Assist", "Local AI").forEach { item ->
-                        FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Remarks Review", "Follow-ups", "AI Assist", "Local AI")
+                        .chunked(2).forEach { items ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items.forEach { item ->
+                                    FilterChip(
+                                        selected = selected == item,
+                                        onClick = { selected = item },
+                                        label = { Text(item, maxLines = 1) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (items.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
                 }
                 when (selected) {
                     "Dashboard" -> {
