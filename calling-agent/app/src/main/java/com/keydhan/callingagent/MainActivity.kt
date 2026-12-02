@@ -223,7 +223,7 @@ private fun KeyDhanApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Remarks Review", "Follow-ups", "AI Assist").forEach { item ->
+                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Remarks Review", "Follow-ups", "AI Assist", "Local AI").forEach { item ->
                         FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
@@ -386,6 +386,7 @@ private fun KeyDhanApp(
                             }
                         }
                     }
+                    "Local AI" -> { LocalAiScreen() }
                     "AI Assist" -> {
                         Text("Call preparation – Hindi / English")
                         OutlinedTextField(note, { note = it }, label = { Text("Customer question / objection") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
