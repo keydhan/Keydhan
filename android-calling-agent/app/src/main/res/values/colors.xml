@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="keydhan_navy">#0D1B34</color>
+    <color name="keydhan_navy_light">#18345B</color>
+    <color name="keydhan_gold">#D4AF37</color>
+    <color name="keydhan_gold_light">#E8CB70</color>
+    <color name="screen_background">#F5F7FA</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="text_primary">#0D1B34</color>
+    <color name="text_secondary">#687382</color>
+    <color name="divider">#E3E8EF</color>
+    <color name="success">#23845B</color>
+    <color name="warning">#B7791F</color>
+    <color name="error">#B42318</color>
+</resources>
