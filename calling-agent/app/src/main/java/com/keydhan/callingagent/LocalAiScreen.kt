@@ -132,7 +132,7 @@ fun LocalAiScreen() {
                     status = "Generation cancelled. You can try a shorter question."
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("CANCEL RESPONSE") }
+            ) { Text("CANCEL GENERATION") }
         }
         OutlinedTextField(
             value = prompt,
