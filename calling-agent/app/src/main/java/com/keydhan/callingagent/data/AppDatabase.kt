@@ -19,6 +19,9 @@ interface LeadDao {
     suspend fun upsert(lead: LeadEntity)
     @Query("SELECT * FROM leads WHERE leadId = :id LIMIT 1")
     suspend fun get(id: String): LeadEntity?
+
+    @Query("SELECT * FROM leads WHERE mobile = :mobile LIMIT 1")
+    suspend fun findByMobile(mobile: String): LeadEntity?
 }
 
 @Dao
