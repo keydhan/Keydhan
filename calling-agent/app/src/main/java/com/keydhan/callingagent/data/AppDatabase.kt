@@ -30,6 +30,8 @@ interface CallHistoryDao {
     fun observeCalls(): Flow<List<CallHistoryEntity>>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun append(call: CallHistoryEntity)
+    @Update
+    suspend fun update(call: CallHistoryEntity)
 }
 
 @Dao
