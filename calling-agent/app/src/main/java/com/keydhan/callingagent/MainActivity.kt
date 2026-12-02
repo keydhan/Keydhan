@@ -145,6 +145,9 @@ private fun KeyDhanApp(
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editRemarks by remember { mutableStateOf("") }
     var editStatus by remember { mutableStateOf("New") }
+    var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
+    var showFollowUpPicker by remember { mutableStateOf(false) }
+    val followUpPickerState = rememberDatePickerState(initialSelectedDateMillis = editFollowUpAt ?: System.currentTimeMillis())
     var editingCall by remember { mutableStateOf<CallHistoryEntity?>(null) }
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
@@ -247,9 +250,10 @@ private fun KeyDhanApp(
                                         Text("${lead.mobile} • ${lead.product}")
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
+                                        lead.followUpAt?.let { Text("Follow-up: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))}") }
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             Button(onClick = { onDial(lead) }) { Text("CALL") }
-                                            OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status }) { Text("UPDATE") }
+                                            OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt }) { Text("UPDATE") }
                                         }
                                     }
                                 }
@@ -258,6 +262,13 @@ private fun KeyDhanApp(
                     }
                 }
                 Text("SIM calling opens the Android dialer. Review the number, choose SIM and tap call.")
+                if (showFollowUpPicker) {
+                    DatePickerDialog(
+                        onDismissRequest = { showFollowUpPicker = false },
+                        confirmButton = { TextButton(onClick = { editFollowUpAt = followUpPickerState.selectedDateMillis; showFollowUpPicker = false }) { Text("SET DATE") } },
+                        dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
+                    ) { DatePicker(state = followUpPickerState) }
+                }
                 editingCall?.let { call ->
                     AlertDialog(
                         onDismissRequest = { editingCall = null },
@@ -283,11 +294,16 @@ private fun KeyDhanApp(
                                 Text(lead.mobile)
                                 OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
                                 OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
+                                OutlinedButton(onClick = { followUpPickerState.selectedDateMillis = editFollowUpAt ?: System.currentTimeMillis(); showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE" else "CHANGE FOLLOW-UP DATE") }
+                                if (editFollowUpAt != null) {
+                                    Text("Selected: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(editFollowUpAt!!))}")
+                                    TextButton(onClick = { editFollowUpAt = null }) { Text("CLEAR FOLLOW-UP") }
+                                }
                             }
                         },
                         confirmButton = {
                             TextButton(onClick = {
-                                onUpdateLead(lead.copy(status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim()))
+                                onUpdateLead(lead.copy(status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(), followUpAt = editFollowUpAt))
                                 editingLead = null
                             }) { Text("SAVE UPDATE") }
                         },
