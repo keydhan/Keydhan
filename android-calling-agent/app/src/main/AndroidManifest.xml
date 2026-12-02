@@ -19,7 +19,7 @@
         android:allowBackup="false"
         android:label="KeyDhan Calling Agent"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Theme.KeyDhanCallingAgent">
 
         <activity
             android:name=".MainActivity"
