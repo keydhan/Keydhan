@@ -38,7 +38,7 @@ fun LocalAiScreen() {
         val savedName = context.getSharedPreferences(LOCAL_AI_PREFS, Context.MODE_PRIVATE)
             .getString(PREF_MODEL_FILE_NAME, null)
         val safeName = savedName?.let { File(it).name }?.takeIf { it == savedName }
-        val savedFile = safeName?.let { File(context, "models/$it") }
+        val savedFile = safeName?.let { File(context.filesDir, "models/$it") }
 
         if (savedFile == null || !savedFile.isFile || savedFile.length() == 0L) {
             context.getSharedPreferences(LOCAL_AI_PREFS, Context.MODE_PRIVATE)
