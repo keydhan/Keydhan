@@ -229,7 +229,7 @@ private fun KeyDhanApp(
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
                     }
                     Text("TOOLS & INTELLIGENCE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    listOf("Excel", "Backup", "Remarks Review", "AI Assist", "Local AI").forEach { item ->
+                    listOf("Excel", "Backup", "Remarks Review", "AI Assist", "Voice Assistant", "Local AI").forEach { item ->
                         NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
                             onClick = { selected = item; drawerScope.launch { drawerState.close() } },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
@@ -429,6 +429,7 @@ private fun KeyDhanApp(
                             }
                         }
                     }
+                    "Voice Assistant" -> { VoiceAssistantScreen() }
                     "Local AI" -> { LocalAiScreen() }
                     "AI Assist" -> {
                         Text("Call preparation – Hindi / English")
