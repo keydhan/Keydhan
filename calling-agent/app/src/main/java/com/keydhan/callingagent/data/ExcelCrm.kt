@@ -66,11 +66,11 @@ object ExcelCrm {
             }
             leads.forEachIndexed { index, lead ->
                 sheet.createRow(index + 1).also { row ->
-                    listOf(
+                    (listOf(
                         lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product,
                         lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty()
-                    ) + customHeaders.map { key -> runCatching { JSONObject(lead.customFields).optString(key) }.getOrDefault("") }
-                    ).forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
+                    ) + customHeaders.map { key -> runCatching { JSONObject(lead.customFields).optString(key) }.getOrDefault("") })
+                        .forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
                 }
             }
             headers.indices.forEach(sheet::autoSizeColumn)
