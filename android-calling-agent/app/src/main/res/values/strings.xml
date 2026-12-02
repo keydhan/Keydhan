@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KeyDhan Calling Agent</string>
+    <string name="brand_name">KEYDHAN</string>
+    <string name="home_title">Calling Agent</string>
+    <string name="home_subtitle">Your smart sales calling workspace</string>
+    <string name="calling_desk_title">Today's Calling Desk</string>
+    <string name="calling_desk_empty">Import your customer Excel file to get started.</string>
+    <string name="quick_actions">QUICK ACTIONS</string>
+    <string name="action_import_excel">Import Customer Excel</string>
+    <string name="action_customer_list">Open Customer List</string>
+    <string name="action_call_history">Call History</string>
+    <string name="action_ai_assistant">AI Sales Assistant</string>
+    <string name="privacy_local_first">Local-first • Your customer data stays on this device</string>
+</resources>
