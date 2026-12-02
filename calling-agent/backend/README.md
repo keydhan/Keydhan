@@ -20,3 +20,12 @@ This Worker exposes health and provider-status endpoints. It intentionally refus
 
 ## Security
 Never put provider credentials in the Android app or Git history. Store them as Cloudflare Worker secrets. Verify provider webhook signatures, enforce opt-out/DND and calling-hour rules, and only dial documented-consent enquiries. Keep calls disabled until those checks and the voice media bridge are complete.
+
+## Cloudflare deployment (2026-12-02)
+- Worker deployed: `keydhan-ai-calling`
+- Public health URL: `https://keydhan-ai-calling.keydhan2.workers.dev/health`
+- KV namespace: `KEYDHAN_AI_CALLING_DATA` (binding name `AI_CALLS`)
+- Worker source: `calling-agent/backend/worker.js`
+- The workers.dev subdomain is enabled for this Worker; preview URLs remain disabled.
+- No telephony or voice provider credentials have been added. The call-creation endpoint is intentionally fail-closed and will return 503 until the provider adapter and voice bridge are implemented.
+- The public health endpoint exposes only service health and a boolean provider-configured flag.
