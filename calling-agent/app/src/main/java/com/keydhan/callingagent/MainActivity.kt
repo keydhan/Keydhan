@@ -104,6 +104,9 @@ class MainActivity : ComponentActivity() {
                             .onFailure { exportMessage = "Export failed: ${it.message ?: "Unknown error"}" }
                     }
                 },
+                onUpdateLead = { lead ->
+                    lifecycleScope.launch { database.leads().upsert(lead.copy(updatedAt = System.currentTimeMillis())) }
+                },
                 onDial = { number ->
                     startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
                 }
@@ -121,6 +124,7 @@ private fun KeyDhanApp(
     onSaveLead: (String, String, String) -> Unit,
     onImportExcel: (Uri) -> Unit,
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
+    onUpdateLead: (LeadEntity) -> Unit,
     onDial: (String) -> Unit
 ) {
     var selected by remember { mutableStateOf("My CRM") }
@@ -129,6 +133,9 @@ private fun KeyDhanApp(
     var customer by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("Personal Loan") }
     var note by remember { mutableStateOf("") }
+    var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
+    var editRemarks by remember { mutableStateOf("") }
+    var editStatus by remember { mutableStateOf("New") }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
@@ -206,7 +213,11 @@ private fun KeyDhanApp(
                                         Text(lead.customerName, style = MaterialTheme.typography.titleMedium)
                                         Text("${lead.mobile} • ${lead.product}")
                                         Text("Status: ${lead.status}")
-                                        Button(onClick = { onDial(lead.mobile) }) { Text("CALL") }
+                                        if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Button(onClick = { onDial(lead.mobile) }) { Text("CALL") }
+                                            OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status }) { Text("UPDATE") }
+                                        }
                                     }
                                 }
                             }
@@ -214,6 +225,27 @@ private fun KeyDhanApp(
                     }
                 }
                 Text("SIM calling opens the Android dialer. Review the number, choose SIM and tap call.")
+                editingLead?.let { lead ->
+                    AlertDialog(
+                        onDismissRequest = { editingLead = null },
+                        title = { Text("Update Lead") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(lead.customerName)
+                                Text(lead.mobile)
+                                OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
+                                OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                onUpdateLead(lead.copy(status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim()))
+                                editingLead = null
+                            }) { Text("SAVE UPDATE") }
+                        },
+                        dismissButton = { TextButton(onClick = { editingLead = null }) { Text("CANCEL") } }
+                    )
+                }
             }
         }
     }
