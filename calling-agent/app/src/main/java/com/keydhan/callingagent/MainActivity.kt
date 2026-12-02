@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
 private fun KeyDhanApp(
     leads: List<LeadEntity>,
     calls: List<CallHistoryEntity>,
+    backupMessage: String,
     importMessage: String,
     exportMessage: String,
     onSaveLead: (String, String, String) -> Unit,
@@ -163,7 +164,9 @@ private fun KeyDhanApp(
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
     onUpdateLead: (LeadEntity) -> Unit,
     onDial: (LeadEntity) -> Unit,
-    onUpdateCall: (CallHistoryEntity) -> Unit,\n    onCreateBackup: (Uri) -> Unit,\n    onRestoreBackup: (Uri) -> Unit
+    onUpdateCall: (CallHistoryEntity) -> Unit,
+    onCreateBackup: (Uri) -> Unit,
+    onRestoreBackup: (Uri) -> Unit
 ) {
     var selected by remember { mutableStateOf("My CRM") }
     var search by remember { mutableStateOf("") }
@@ -184,7 +187,9 @@ private fun KeyDhanApp(
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
     }
-    val backupExportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri -> if (uri != null) onCreateBackup(uri) }\n    val backupImportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) onRestoreBackup(uri) }\n    val exportPicker = rememberLauncherForActivityResult(
+    val backupExportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri -> if (uri != null) onCreateBackup(uri) }
+    val backupImportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) onRestoreBackup(uri) }
+    val exportPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     ) { uri ->
         if (uri != null) onExportExcel(uri, leads)
@@ -239,7 +244,15 @@ private fun KeyDhanApp(
                         if (exportMessage.isNotBlank()) Text(exportMessage)
                         Text("Import matches Lead_ID first, then mobile number. Missing columns or rows never delete existing leads. Existing remarks and call history are preserved.")
                     }
-                    "Backup" -> {\n                        Text("Offline Backup & Restore", style = MaterialTheme.typography.titleLarge)\n                        Text("All backup data stays on this device until you choose where to save or share the file.")\n                        Button(onClick = { backupExportPicker.launch("KeyDhan_Full_Backup.xlsx") }, modifier = Modifier.fillMaxWidth()) { Text("CREATE FULL EXCEL BACKUP") }\n                        OutlinedButton(onClick = { backupImportPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel")) }, modifier = Modifier.fillMaxWidth()) { Text("RESTORE / MERGE FROM BACKUP") }\n                        if (backupMessage.isNotBlank()) Text(backupMessage)\n                        Text("Workbook contains separate Leads, Call_History and Knowledge sheets. Restore merges by record ID and does not delete other local records.")\n                    }\n                    "Follow-ups" -> {
+                    "Backup" -> {
+                        Text("Offline Backup & Restore", style = MaterialTheme.typography.titleLarge)
+                        Text("All backup data stays on this device until you choose where to save or share the file.")
+                        Button(onClick = { backupExportPicker.launch("KeyDhan_Full_Backup.xlsx") }, modifier = Modifier.fillMaxWidth()) { Text("CREATE FULL EXCEL BACKUP") }
+                        OutlinedButton(onClick = { backupImportPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel")) }, modifier = Modifier.fillMaxWidth()) { Text("RESTORE / MERGE FROM BACKUP") }
+                        if (backupMessage.isNotBlank()) Text(backupMessage)
+                        Text("Workbook contains separate Leads, Call_History and Knowledge sheets. Restore merges by record ID and does not delete other local records.")
+                    }
+                    "Follow-ups" -> {
                         val followUpLeads = leads.filter { it.followUpAt != null }.sortedBy { it.followUpAt }
                         val now = System.currentTimeMillis()
                         Text("Follow-up Tracker", style = MaterialTheme.typography.titleLarge)
