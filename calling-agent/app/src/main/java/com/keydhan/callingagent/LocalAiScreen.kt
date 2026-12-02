@@ -67,7 +67,6 @@ fun LocalAiScreen() {
                 busy = true
                 status = "Copying model to private app storage..."
                 // Close any existing engine before replacing a model with the same name.
-                chat?.close()
                 chat = null
                 runCatching {
                     val file = withContext(Dispatchers.IO) { copyModelToPrivateStorage(context, uri) }
@@ -88,8 +87,9 @@ fun LocalAiScreen() {
         }
     }
 
-    DisposableEffect(Unit) {
-        onDispose { chat?.close() }
+    DisposableEffect(chat) {
+        val activeChat = chat
+        onDispose { activeChat?.close() }
     }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -105,7 +105,6 @@ fun LocalAiScreen() {
                 scope.launch {
                     busy = true
                     status = "Loading model. This may take several seconds..."
-                    chat?.close()
                     chat = null
                     runCatching { LocalLlmChat.open(File(path)) }
                         .onSuccess {
