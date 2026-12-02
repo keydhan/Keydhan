@@ -50,7 +50,7 @@ interface KnowledgeDao {
     suspend fun getAll(): List<KnowledgeEntryEntity>
 }
 
-@Database(entities = [LeadEntity::class, CallHistoryEntity::class, KnowledgeEntryEntity::class], version = 2, exportSchema = false)
+@Database(entities = [LeadEntity::class, CallHistoryEntity::class, KnowledgeEntryEntity::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun leads(): LeadDao
     abstract fun calls(): CallHistoryDao
@@ -63,10 +63,15 @@ abstract class AppDatabase : RoomDatabase() {
                 database.execSQL("ALTER TABLE leads ADD COLUMN address TEXT NOT NULL DEFAULT ''")
             }
         }
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE leads ADD COLUMN customFields TEXT NOT NULL DEFAULT '{}' ")
+            }
+        }
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "keydhan_crm.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build().also { INSTANCE = it }
         }
     }
