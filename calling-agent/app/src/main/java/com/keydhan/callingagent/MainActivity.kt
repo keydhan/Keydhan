@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            var importMessage by remember { mutableStateOf("") }
+            var exportMessage by remember { mutableStateOf("") }
             val leads by database.leads().observeLeads().collectAsState(initial = emptyList())
 
             LaunchedEffect(leads.size) {
@@ -40,6 +42,8 @@ class MainActivity : ComponentActivity() {
 
             KeyDhanApp(
                 leads = leads,
+                importMessage = importMessage,
+                exportMessage = exportMessage,
                 onSaveLead = { name, number, product ->
                     lifecycleScope.launch {
                         val normalizedMobile = number.filter { it.isDigit() }
@@ -112,6 +116,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun KeyDhanApp(
     leads: List<LeadEntity>,
+    importMessage: String,
+    exportMessage: String,
     onSaveLead: (String, String, String) -> Unit,
     onImportExcel: (Uri) -> Unit,
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
@@ -123,8 +129,6 @@ private fun KeyDhanApp(
     var customer by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("Personal Loan") }
     var note by remember { mutableStateOf("") }
-    var importMessage by remember { mutableStateOf("") }
-    var exportMessage by remember { mutableStateOf("") }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
