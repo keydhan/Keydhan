@@ -10,6 +10,7 @@ data class LeadEntity(
     val mobile: String,
     val customerId: String = "",
     val address: String = "",
+    val customFields: String = "{}",
     val product: String = "",
     val status: String = "New",
     val remarks: String = "",
