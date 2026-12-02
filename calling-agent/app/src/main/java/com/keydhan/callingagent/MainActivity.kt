@@ -84,6 +84,8 @@ class MainActivity : ComponentActivity() {
                                         existing.copy(
                                             customerName = incoming.customerName.ifBlank { existing.customerName },
                                             mobile = incoming.mobile.ifBlank { existing.mobile },
+                                            customerId = incoming.customerId.ifBlank { existing.customerId },
+                                            address = incoming.address.ifBlank { existing.address },
                                             product = incoming.product.ifBlank { existing.product },
                                             status = incoming.status.ifBlank { existing.status },
                                             remarks = incoming.remarks.ifBlank { existing.remarks },
@@ -176,6 +178,8 @@ private fun KeyDhanApp(
     var note by remember { mutableStateOf("") }
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editRemarks by remember { mutableStateOf("") }
+    var editCustomerId by remember { mutableStateOf("") }
+    var editAddress by remember { mutableStateOf("") }
     var editStatus by remember { mutableStateOf("New") }
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
@@ -269,7 +273,7 @@ private fun KeyDhanApp(
                                         Text(if (due < now) "OVERDUE" else "UPCOMING", color = if (due < now) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
-                                        OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt }) { Text("UPDATE FOLLOW-UP") }
+                                        OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt; editCustomerId = lead.customerId; editAddress = lead.address }) { Text("UPDATE FOLLOW-UP") }
                                     }
                                 }
                             }
@@ -312,6 +316,8 @@ private fun KeyDhanApp(
                                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(lead.customerName, style = MaterialTheme.typography.titleMedium)
                                         Text("${lead.mobile} • ${lead.product}")
+                                        if (lead.customerId.isNotBlank()) Text("Customer ID: ${lead.customerId}")
+                                        if (lead.address.isNotBlank()) Text("Address: ${lead.address}")
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
                                         lead.followUpAt?.let { Text("Follow-up: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))}") }
@@ -359,6 +365,8 @@ private fun KeyDhanApp(
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(lead.customerName)
                                 Text(lead.mobile)
+                                OutlinedTextField(editCustomerId, { editCustomerId = it }, label = { Text("Customer ID (optional)") })
+                                OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2)
                                 OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
                                 OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
                                 OutlinedButton(onClick = { showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE" else "CHANGE FOLLOW-UP DATE") }
@@ -370,7 +378,7 @@ private fun KeyDhanApp(
                         },
                         confirmButton = {
                             TextButton(onClick = {
-                                onUpdateLead(lead.copy(status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(), followUpAt = editFollowUpAt))
+                                onUpdateLead(lead.copy(status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(), followUpAt = editFollowUpAt, customerId = editCustomerId.trim(), address = editAddress.trim()))
                                 editingLead = null
                             }) { Text("SAVE UPDATE") }
                         },
