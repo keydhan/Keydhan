@@ -1,5 +1,6 @@
 package com.keydhan.callingagent
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -125,6 +126,13 @@ class MainActivity : AppCompatActivity() {
             setTextColor(navy)
             setBackgroundColor(Color.WHITE)
             contentDescription = label
+            if (label == "Import Customer Excel") {
+                setOnClickListener {
+                    startActivity(
+                        Intent(this@MainActivity, com.keydhan.callingagent.ui.importer.ExcelImportActivity::class.java)
+                    )
+                }
+            }
         }
         val params = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
