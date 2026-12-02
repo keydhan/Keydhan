@@ -5,6 +5,8 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,8 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.keydhan.callingagent.data.AppDatabase
+import com.keydhan.callingagent.data.ExcelCrm
 import com.keydhan.callingagent.data.LeadEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
@@ -26,25 +31,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val leads by database.leads().observeLeads().collectAsState(initial = emptyList())
 
-            // Seed demo records only on a genuinely empty first launch.
             LaunchedEffect(leads.size) {
                 if (leads.isEmpty()) {
-                    database.leads().upsert(
-                        LeadEntity(
-                            leadId = "sample-9876543210",
-                            customerName = "Sample Customer",
-                            mobile = "9876543210",
-                            product = "Personal Loan"
-                        )
-                    )
-                    database.leads().upsert(
-                        LeadEntity(
-                            leadId = "demo-9876501234",
-                            customerName = "Demo Lead",
-                            mobile = "9876501234",
-                            product = "Business Loan"
-                        )
-                    )
+                    database.leads().upsert(LeadEntity("sample-9876543210", "Sample Customer", "9876543210", "Personal Loan"))
+                    database.leads().upsert(LeadEntity("demo-9876501234", "Demo Lead", "9876501234", "Business Loan"))
                 }
             }
 
@@ -64,6 +54,52 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 },
+                onImportExcel = { uri ->
+                    lifecycleScope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                val imported = contentResolver.openInputStream(uri)?.use(ExcelCrm::importLeads)
+                                    ?: error("Could not open selected Excel file")
+                                var added = 0
+                                var updated = 0
+                                imported.forEach { incoming ->
+                                    val existing = database.leads().get(incoming.leadId)
+                                        ?: database.leads().findByMobile(incoming.mobile)
+                                    val merged = if (existing == null) {
+                                        added++
+                                        incoming
+                                    } else {
+                                        updated++
+                                        existing.copy(
+                                            customerName = incoming.customerName.ifBlank { existing.customerName },
+                                            mobile = incoming.mobile.ifBlank { existing.mobile },
+                                            product = incoming.product.ifBlank { existing.product },
+                                            status = incoming.status.ifBlank { existing.status },
+                                            remarks = incoming.remarks.ifBlank { existing.remarks },
+                                            followUpAt = incoming.followUpAt ?: existing.followUpAt,
+                                            updatedAt = System.currentTimeMillis()
+                                        )
+                                    }
+                                    database.leads().upsert(merged)
+                                }
+                                "Import complete: $added added, $updated updated. Existing records and call history were preserved."
+                            }
+                        }.onSuccess { importMessage = it }
+                            .onFailure { importMessage = "Import failed: ${it.message ?: "Unknown error"}" }
+                    }
+                },
+                onExportExcel = { uri, currentLeads ->
+                    lifecycleScope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                val output = contentResolver.openOutputStream(uri)
+                                    ?: error("Could not create output file")
+                                output.use { ExcelCrm.exportLeads(currentLeads, it) }
+                            }
+                        }.onSuccess { exportMessage = "Export complete: ${currentLeads.size} leads saved to Excel." }
+                            .onFailure { exportMessage = "Export failed: ${it.message ?: "Unknown error"}" }
+                    }
+                },
                 onDial = { number ->
                     startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
                 }
@@ -77,6 +113,8 @@ class MainActivity : ComponentActivity() {
 private fun KeyDhanApp(
     leads: List<LeadEntity>,
     onSaveLead: (String, String, String) -> Unit,
+    onImportExcel: (Uri) -> Unit,
+    onExportExcel: (Uri, List<LeadEntity>) -> Unit,
     onDial: (String) -> Unit
 ) {
     var selected by remember { mutableStateOf("My CRM") }
@@ -85,45 +123,38 @@ private fun KeyDhanApp(
     var customer by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("Personal Loan") }
     var note by remember { mutableStateOf("") }
+    var importMessage by remember { mutableStateOf("") }
+    var exportMessage by remember { mutableStateOf("") }
+
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportExcel(uri)
+    }
+    val exportPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ) { uri ->
+        if (uri != null) onExportExcel(uri, leads)
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFFD4AF37),
         background = androidx.compose.ui.graphics.Color(0xFF0B1730),
         surface = androidx.compose.ui.graphics.Color(0xFF142544)
     )) {
-        Scaffold(topBar = {
-            TopAppBar(title = { Text("KeyDhan™ Calling Agent") })
-        }) { pad ->
+        Scaffold(topBar = { TopAppBar(title = { Text("KeyDhan™ Calling Agent") }) }) { pad ->
             Column(
                 Modifier.fillMaxSize().padding(pad).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("My CRM", "Add Lead", "AI Assist").forEach { item ->
-                        FilterChip(
-                            selected = selected == item,
-                            onClick = { selected = item },
-                            label = { Text(item) }
-                        )
+                    listOf("My CRM", "Add Lead", "Excel", "AI Assist").forEach { item ->
+                        FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
                 when (selected) {
                     "Add Lead" -> {
-                        OutlinedTextField(
-                            customer, { customer = it },
-                            label = { Text("Customer name") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            mobile, { mobile = it },
-                            label = { Text("Mobile number") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        OutlinedTextField(
-                            product, { product = it },
-                            label = { Text("Loan / Product") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        OutlinedTextField(customer, { customer = it }, label = { Text("Customer name") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(mobile, { mobile = it }, label = { Text("Mobile number") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(product, { product = it }, label = { Text("Loan / Product") }, modifier = Modifier.fillMaxWidth())
                         Button(
                             onClick = {
                                 val cleanMobile = mobile.filter { it.isDigit() }
@@ -138,42 +169,40 @@ private fun KeyDhanApp(
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Save Lead") }
                     }
+                    "Excel" -> {
+                        Text("Excel CRM Management", style = MaterialTheme.typography.titleLarge)
+                        Text("Total saved leads: ${leads.size}")
+                        Button(
+                            onClick = { importPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel")) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Import Excel") }
+                        Button(
+                            onClick = { exportPicker.launch("KeyDhan_CRM_Updated.xlsx") },
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Export / Download Updated Excel") }
+                        if (importMessage.isNotBlank()) Text(importMessage)
+                        if (exportMessage.isNotBlank()) Text(exportMessage)
+                        Text("Import matches Lead_ID first, then mobile number. Missing columns or rows never delete existing leads. Existing remarks and call history are preserved.")
+                    }
                     "AI Assist" -> {
                         Text("Call preparation – Hindi / English")
-                        OutlinedTextField(
-                            note, { note = it },
-                            label = { Text("Customer question / objection") },
-                            modifier = Modifier.fillMaxWidth(),
-                            minLines = 3
-                        )
+                        OutlinedTextField(note, { note = it }, label = { Text("Customer question / objection") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
                         val reply = remember(note) { CallAssistant().objectionReply(note) }
                         Text(reply)
                     }
                     else -> {
-                        OutlinedTextField(
-                            search, { search = it },
-                            label = { Text("Search name or mobile") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        OutlinedTextField(search, { search = it }, label = { Text("Search name or mobile") }, modifier = Modifier.fillMaxWidth())
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(
-                                leads.filter {
-                                    it.customerName.contains(search, true) ||
-                                        it.mobile.contains(search)
-                                },
+                                leads.filter { it.customerName.contains(search, true) || it.mobile.contains(search) },
                                 key = { it.leadId }
                             ) { lead ->
                                 Card(Modifier.fillMaxWidth()) {
-                                    Column(
-                                        Modifier.padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
+                                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text(lead.customerName, style = MaterialTheme.typography.titleMedium)
                                         Text("${lead.mobile} • ${lead.product}")
                                         Text("Status: ${lead.status}")
-                                        Button(onClick = { onDial(lead.mobile) }) {
-                                            Text("CALL")
-                                        }
+                                        Button(onClick = { onDial(lead.mobile) }) { Text("CALL") }
                                     }
                                 }
                             }
