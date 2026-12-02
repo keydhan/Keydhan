@@ -32,7 +32,7 @@ fun AICallingScreen(eligibleLeadCount: Int) {
                 Text("आज का लक्ष्य: $dailyTarget calls")
                 Slider(value = dailyTarget.toFloat(), onValueChange = { dailyTarget = it.toInt() }, valueRange = 20f..30f, steps = 9)
                 Text("CRM में eligible leads: $eligibleLeadCount")
-                LinearProgressIndicator(progress = { 0f }, modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(progress = 0f, modifier = Modifier.fillMaxWidth())
                 Text("आज की प्रगति: 0 / $dailyTarget")
             }
         }
