@@ -132,7 +132,17 @@ class MainActivity : ComponentActivity() {
                                 output.use { BackupExcel.export(snapshot, it) }
                                 "Backup saved: ${snapshot.leads.size} leads, ${snapshot.calls.size} call records, ${snapshot.knowledge.size} knowledge entries."
                             }
-                        }.onSuccess { backupMessage = it }.onFailure { backupMessage = "Backup failed: ${it.message}" }
+                        }.onSuccess { message ->
+                            backupMessage = "$message Sharing options opened. Choose Google Drive, JioCloud, OneDrive, Dropbox or another installed app."
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                clipData = android.content.ClipData.newUri(contentResolver, "KeyDhan CRM Backup", uri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            runCatching { startActivity(Intent.createChooser(shareIntent, "Save KeyDhan backup to")) }
+                                .onFailure { backupMessage = "$message You can find the saved file at the location selected." }
+                        }.onFailure { backupMessage = "Backup failed: ${it.message}" }
                     }
                 },
                 onRestoreBackup = { uri ->
