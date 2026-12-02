@@ -8,6 +8,8 @@ data class LeadEntity(
     @PrimaryKey val leadId: String,
     val customerName: String,
     val mobile: String,
+    val customerId: String = "",
+    val address: String = "",
     val product: String = "",
     val status: String = "New",
     val remarks: String = "",
