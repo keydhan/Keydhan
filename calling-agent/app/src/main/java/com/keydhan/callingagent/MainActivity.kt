@@ -111,6 +111,12 @@ class MainActivity : ComponentActivity() {
                 onUpdateLead = { lead ->
                     lifecycleScope.launch { database.leads().upsert(lead.copy(updatedAt = System.currentTimeMillis())) }
                 },
+                onAutoCallStart = { lead, callId ->
+                    lifecycleScope.launch {
+                        database.calls().append(CallHistoryEntity(callId = callId, leadId = lead.leadId, outcome = "Call initiated - outcome pending"))
+                        database.leads().upsert(lead.copy(status = "Attempted", updatedAt = System.currentTimeMillis()))
+                    }
+                },
                 onDial = { lead ->
                     lifecycleScope.launch {
                         database.calls().append(CallHistoryEntity(callId = UUID.randomUUID().toString(), leadId = lead.leadId, outcome = "Dialer opened"))
@@ -171,6 +177,7 @@ private fun KeyDhanApp(
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
     onUpdateLead: (LeadEntity) -> Unit,
     onDial: (LeadEntity) -> Unit,
+    onAutoCallStart: (LeadEntity, String) -> Unit,
     onUpdateCall: (CallHistoryEntity) -> Unit,
     onCreateBackup: (Uri) -> Unit,
     onRestoreBackup: (Uri) -> Unit
@@ -229,7 +236,7 @@ private fun KeyDhanApp(
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
                     }
                     Text("TOOLS & INTELLIGENCE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    listOf("Excel", "Backup", "Remarks Review", "AI Assist", "Voice Assistant", "Local AI").forEach { item ->
+                    listOf("Excel", "Auto Dialer", "Backup", "Remarks Review", "AI Assist", "Voice Assistant", "Local AI").forEach { item ->
                         NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
                             onClick = { selected = item; drawerScope.launch { drawerState.close() } },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
@@ -429,6 +436,7 @@ private fun KeyDhanApp(
                             }
                         }
                     }
+                    "Auto Dialer" -> { AutoDialerScreen(leads = leads, calls = calls, onCallStart = onAutoCallStart, onUpdateCall = onUpdateCall, onUpdateLead = onUpdateLead) }
                     "Voice Assistant" -> { VoiceAssistantScreen() }
                     "Local AI" -> { LocalAiScreen() }
                     "AI Assist" -> {
