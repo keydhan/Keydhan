@@ -22,6 +22,8 @@ interface LeadDao {
 
     @Query("SELECT * FROM leads WHERE mobile = :mobile LIMIT 1")
     suspend fun findByMobile(mobile: String): LeadEntity?
+    @Query("SELECT * FROM leads ORDER BY updatedAt DESC")
+    suspend fun getAll(): List<LeadEntity>
 }
 
 @Dao
@@ -32,6 +34,8 @@ interface CallHistoryDao {
     suspend fun append(call: CallHistoryEntity)
     @Update
     suspend fun update(call: CallHistoryEntity)
+    @Query("SELECT * FROM call_history ORDER BY callAt DESC")
+    suspend fun getAll(): List<CallHistoryEntity>
 }
 
 @Dao
@@ -40,6 +44,8 @@ interface KnowledgeDao {
     fun approvedEntries(): Flow<List<KnowledgeEntryEntity>>
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(entry: KnowledgeEntryEntity)
+    @Query("SELECT * FROM knowledge_entries ORDER BY createdAt DESC")
+    suspend fun getAll(): List<KnowledgeEntryEntity>
 }
 
 @Database(entities = [LeadEntity::class, CallHistoryEntity::class, KnowledgeEntryEntity::class], version = 1, exportSchema = false)
