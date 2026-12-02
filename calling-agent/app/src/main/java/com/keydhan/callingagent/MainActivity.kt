@@ -236,7 +236,7 @@ private fun KeyDhanApp(
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
                     }
                     Text("TOOLS & INTELLIGENCE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    listOf("Excel", "Auto Dialer", "Backup", "Remarks Review", "AI Assist", "Voice Assistant", "Local AI").forEach { item ->
+                    listOf("Excel", "Auto Dialer", "AI Calling", "Backup", "Remarks Review", "AI Assist", "Voice Assistant", "Local AI").forEach { item ->
                         NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
                             onClick = { selected = item; drawerScope.launch { drawerState.close() } },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
@@ -437,6 +437,7 @@ private fun KeyDhanApp(
                         }
                     }
                     "Auto Dialer" -> { AutoDialerScreen(leads = leads, calls = calls, onCallStart = onAutoCallStart, onUpdateCall = onUpdateCall, onUpdateLead = onUpdateLead) }
+                    "AI Calling" -> { AICallingScreen(eligibleLeadCount = leads.count { it.mobile.filter(Char::isDigit).length >= 10 }) }
                     "Voice Assistant" -> { VoiceAssistantScreen() }
                     "Local AI" -> { LocalAiScreen() }
                     "AI Assist" -> {
