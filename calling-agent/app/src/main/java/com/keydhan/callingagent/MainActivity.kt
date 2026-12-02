@@ -180,7 +180,8 @@ private fun KeyDhanApp(
     onCreateBackup: (Uri) -> Unit,
     onRestoreBackup: (Uri) -> Unit
 ) {
-    var selected by remember { mutableStateOf("My CRM") }
+    var selected by remember { mutableStateOf("Dashboard") }
+    var dashboardFilter by remember { mutableStateOf("All") }
     var search by remember { mutableStateOf("") }
     var mobile by remember { mutableStateOf("") }
     var customer by remember { mutableStateOf("") }
@@ -239,18 +240,41 @@ private fun KeyDhanApp(
                         val converted = leads.count { it.status.contains("converted", true) }
                         Text("Calling Performance Dashboard", style = MaterialTheme.typography.titleLarge)
                         Text("Live summary from locally saved leads, call log and remarks. Dialer opened is not treated as a confirmed connection.")
-                        val metrics = listOf("Total Leads" to leads.size, "Non-Attempted" to nonAttempted, "Attempted" to attempted, "Connected (remark match)" to connected, "Not Connected (remark match)" to notConnected, "Callback" to callbacks, "Converted" to converted)
+                        val metrics = listOf("All" to leads.size, "Non-Attempted" to nonAttempted, "Attempted" to attempted, "Connected" to connected, "Not Connected" to notConnected, "Callback" to callbacks, "Converted" to converted)
                         metrics.chunked(2).forEach { pair ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                 pair.forEach { (label, count) ->
                                     Card(Modifier.weight(1f)) {
                                         Column(Modifier.padding(12.dp)) {
                                             Text(count.toString(), style = MaterialTheme.typography.headlineMedium)
-                                            Text(label, style = MaterialTheme.typography.bodySmall)
+                                            TextButton(onClick = { dashboardFilter = label }) { Text(label) }
                                         }
                                     }
                                 }
                                 if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                        val filteredDashboardLeads = leads.filter { lead ->
+                            when (dashboardFilter) {
+                                "Non-Attempted" -> lead.leadId !in attemptedIds
+                                "Attempted" -> lead.leadId in attemptedIds
+                                "Connected" -> lead.leadId in connectedIds
+                                "Not Connected" -> lead.leadId in notConnectedIds && lead.leadId !in connectedIds
+                                "Callback" -> lead.status.contains("callback", true) || lead.remarks.contains("callback", true) || lead.remarks.contains("call back", true)
+                                "Converted" -> lead.status.contains("converted", true)
+                                else -> true
+                            }
+                        }
+                        Text("Lead list: " + dashboardFilter + " (" + filteredDashboardLeads.size + ")", style = MaterialTheme.typography.titleMedium)
+                        LazyColumn(modifier = Modifier.heightIn(max = 280.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(filteredDashboardLeads, key = { it.leadId }) { lead ->
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(10.dp)) {
+                                        Text(lead.customerName, style = MaterialTheme.typography.titleSmall)
+                                        Text(lead.mobile)
+                                        Text("Status: " + lead.status + " • " + lead.remarks, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
                             }
                         }
                         Text("AI-style remarks scan is a keyword-based preliminary classification in this offline version; ambiguous remarks need manual review.")
