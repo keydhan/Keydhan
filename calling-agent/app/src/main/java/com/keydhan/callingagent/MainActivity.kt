@@ -19,6 +19,8 @@ import com.keydhan.callingagent.data.AppDatabase
 import com.keydhan.callingagent.data.ExcelCrm
 import com.keydhan.callingagent.data.LeadEntity
 import com.keydhan.callingagent.data.CallHistoryEntity
+import com.keydhan.callingagent.data.BackupExcel
+import com.keydhan.callingagent.data.CrmBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +34,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var importMessage by remember { mutableStateOf("") }
             var exportMessage by remember { mutableStateOf("") }
+            var backupMessage by remember { mutableStateOf("") }
             val leads by database.leads().observeLeads().collectAsState(initial = emptyList())
             val calls by database.calls().observeCalls().collectAsState(initial = emptyList())
 
@@ -45,6 +48,7 @@ class MainActivity : ComponentActivity() {
             KeyDhanApp(
                 leads = leads,
                 calls = calls,
+                backupMessage = backupMessage,
                 importMessage = importMessage,
                 exportMessage = exportMessage,
                 onSaveLead = { name, number, product ->
@@ -116,7 +120,32 @@ class MainActivity : ComponentActivity() {
                     }
                     startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${lead.mobile}")))
                 },
-                onUpdateCall = { call -> lifecycleScope.launch { database.calls().update(call) } }
+                onUpdateCall = { call -> lifecycleScope.launch { database.calls().update(call) } },
+                onCreateBackup = { uri ->
+                    lifecycleScope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                val output = contentResolver.openOutputStream(uri) ?: error("Could not create backup file")
+                                val snapshot = CrmBackup(database.leads().getAll(), database.calls().getAll(), database.knowledge().getAll())
+                                output.use { BackupExcel.export(snapshot, it) }
+                                "Backup saved: ${snapshot.leads.size} leads, ${snapshot.calls.size} call records, ${snapshot.knowledge.size} knowledge entries."
+                            }
+                        }.onSuccess { backupMessage = it }.onFailure { backupMessage = "Backup failed: ${it.message}" }
+                    }
+                },
+                onRestoreBackup = { uri ->
+                    lifecycleScope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                val snapshot = contentResolver.openInputStream(uri)?.use(BackupExcel::import) ?: error("Could not open backup")
+                                snapshot.leads.forEach { database.leads().upsert(it) }
+                                snapshot.calls.forEach { database.calls().append(it) }
+                                snapshot.knowledge.forEach { database.knowledge().save(it) }
+                                "Restore merged: ${snapshot.leads.size} leads, ${snapshot.calls.size} calls, ${snapshot.knowledge.size} knowledge entries. Existing records not in backup were kept."
+                            }
+                        }.onSuccess { backupMessage = it }.onFailure { backupMessage = "Restore failed: ${it.message}" }
+                    }
+                }
             )
         }
     }
@@ -134,7 +163,7 @@ private fun KeyDhanApp(
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
     onUpdateLead: (LeadEntity) -> Unit,
     onDial: (LeadEntity) -> Unit,
-    onUpdateCall: (CallHistoryEntity) -> Unit
+    onUpdateCall: (CallHistoryEntity) -> Unit,\n    onCreateBackup: (Uri) -> Unit,\n    onRestoreBackup: (Uri) -> Unit
 ) {
     var selected by remember { mutableStateOf("My CRM") }
     var search by remember { mutableStateOf("") }
@@ -155,7 +184,7 @@ private fun KeyDhanApp(
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
     }
-    val exportPicker = rememberLauncherForActivityResult(
+    val backupExportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri -> if (uri != null) onCreateBackup(uri) }\n    val backupImportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) onRestoreBackup(uri) }\n    val exportPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     ) { uri ->
         if (uri != null) onExportExcel(uri, leads)
@@ -172,7 +201,7 @@ private fun KeyDhanApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("My CRM", "Add Lead", "Excel", "Call Log", "Follow-ups", "AI Assist").forEach { item ->
+                    listOf("My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Follow-ups", "AI Assist").forEach { item ->
                         FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
@@ -210,7 +239,7 @@ private fun KeyDhanApp(
                         if (exportMessage.isNotBlank()) Text(exportMessage)
                         Text("Import matches Lead_ID first, then mobile number. Missing columns or rows never delete existing leads. Existing remarks and call history are preserved.")
                     }
-                    "Follow-ups" -> {
+                    "Backup" -> {\n                        Text("Offline Backup & Restore", style = MaterialTheme.typography.titleLarge)\n                        Text("All backup data stays on this device until you choose where to save or share the file.")\n                        Button(onClick = { backupExportPicker.launch("KeyDhan_Full_Backup.xlsx") }, modifier = Modifier.fillMaxWidth()) { Text("CREATE FULL EXCEL BACKUP") }\n                        OutlinedButton(onClick = { backupImportPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel")) }, modifier = Modifier.fillMaxWidth()) { Text("RESTORE / MERGE FROM BACKUP") }\n                        if (backupMessage.isNotBlank()) Text(backupMessage)\n                        Text("Workbook contains separate Leads, Call_History and Knowledge sheets. Restore merges by record ID and does not delete other local records.")\n                    }\n                    "Follow-ups" -> {
                         val followUpLeads = leads.filter { it.followUpAt != null }.sortedBy { it.followUpAt }
                         val now = System.currentTimeMillis()
                         Text("Follow-up Tracker", style = MaterialTheme.typography.titleLarge)
