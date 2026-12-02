@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import com.keydhan.callingagent.data.AppDatabase
 import com.keydhan.callingagent.data.ExcelCrm
 import com.keydhan.callingagent.data.LeadEntity
+import com.keydhan.callingagent.data.CallHistoryEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
             var importMessage by remember { mutableStateOf("") }
             var exportMessage by remember { mutableStateOf("") }
             val leads by database.leads().observeLeads().collectAsState(initial = emptyList())
+            val calls by database.calls().observeCalls().collectAsState(initial = emptyList())
 
             LaunchedEffect(leads.size) {
                 if (leads.isEmpty()) {
@@ -42,6 +44,7 @@ class MainActivity : ComponentActivity() {
 
             KeyDhanApp(
                 leads = leads,
+                calls = calls,
                 importMessage = importMessage,
                 exportMessage = exportMessage,
                 onSaveLead = { name, number, product ->
@@ -107,9 +110,13 @@ class MainActivity : ComponentActivity() {
                 onUpdateLead = { lead ->
                     lifecycleScope.launch { database.leads().upsert(lead.copy(updatedAt = System.currentTimeMillis())) }
                 },
-                onDial = { number ->
-                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
-                }
+                onDial = { lead ->
+                    lifecycleScope.launch {
+                        database.calls().append(CallHistoryEntity(callId = UUID.randomUUID().toString(), leadId = lead.leadId, outcome = "Dialer opened"))
+                    }
+                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${lead.mobile}")))
+                },
+                onUpdateCall = { call -> lifecycleScope.launch { database.calls().update(call) } }
             )
         }
     }
@@ -119,13 +126,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun KeyDhanApp(
     leads: List<LeadEntity>,
+    calls: List<CallHistoryEntity>,
     importMessage: String,
     exportMessage: String,
     onSaveLead: (String, String, String) -> Unit,
     onImportExcel: (Uri) -> Unit,
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
     onUpdateLead: (LeadEntity) -> Unit,
-    onDial: (String) -> Unit
+    onDial: (LeadEntity) -> Unit,
+    onUpdateCall: (CallHistoryEntity) -> Unit
 ) {
     var selected by remember { mutableStateOf("My CRM") }
     var search by remember { mutableStateOf("") }
@@ -136,6 +145,10 @@ private fun KeyDhanApp(
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editRemarks by remember { mutableStateOf("") }
     var editStatus by remember { mutableStateOf("New") }
+    var editingCall by remember { mutableStateOf<CallHistoryEntity?>(null) }
+    var callOutcome by remember { mutableStateOf("") }
+    var callResponse by remember { mutableStateOf("") }
+    var callSummary by remember { mutableStateOf("") }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
@@ -157,7 +170,7 @@ private fun KeyDhanApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("My CRM", "Add Lead", "Excel", "AI Assist").forEach { item ->
+                    listOf("My CRM", "Add Lead", "Excel", "Call Log", "AI Assist").forEach { item ->
                         FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
@@ -195,6 +208,26 @@ private fun KeyDhanApp(
                         if (exportMessage.isNotBlank()) Text(exportMessage)
                         Text("Import matches Lead_ID first, then mobile number. Missing columns or rows never delete existing leads. Existing remarks and call history are preserved.")
                     }
+                    "Call Log" -> {
+                        Text("Call History & Outcomes", style = MaterialTheme.typography.titleLarge)
+                        Text("Total dialer entries: ${calls.size}")
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(calls, key = { it.callId }) { call ->
+                                val lead = leads.firstOrNull { it.leadId == call.leadId }
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(lead?.customerName ?: "Lead no longer available", style = MaterialTheme.typography.titleMedium)
+                                        Text(lead?.mobile ?: "")
+                                        Text("${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(call.callAt))}")
+                                        Text("Outcome: ${call.outcome.ifBlank { "Not updated" }}")
+                                        if (call.customerResponse.isNotBlank()) Text("Response: ${call.customerResponse}")
+                                        if (call.summary.isNotBlank()) Text("Notes: ${call.summary}")
+                                        OutlinedButton(onClick = { editingCall = call; callOutcome = call.outcome; callResponse = call.customerResponse; callSummary = call.summary }) { Text("UPDATE OUTCOME") }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     "AI Assist" -> {
                         Text("Call preparation – Hindi / English")
                         OutlinedTextField(note, { note = it }, label = { Text("Customer question / objection") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
@@ -215,7 +248,7 @@ private fun KeyDhanApp(
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Button(onClick = { onDial(lead.mobile) }) { Text("CALL") }
+                                            Button(onClick = { onDial(lead) }) { Text("CALL") }
                                             OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status }) { Text("UPDATE") }
                                         }
                                     }
@@ -225,6 +258,21 @@ private fun KeyDhanApp(
                     }
                 }
                 Text("SIM calling opens the Android dialer. Review the number, choose SIM and tap call.")
+                editingCall?.let { call ->
+                    AlertDialog(
+                        onDismissRequest = { editingCall = null },
+                        title = { Text("Update Call Outcome") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(callOutcome, { callOutcome = it }, label = { Text("Outcome: Connected / No Answer / Busy / Callback") })
+                                OutlinedTextField(callResponse, { callResponse = it }, label = { Text("Customer response") }, minLines = 2)
+                                OutlinedTextField(callSummary, { callSummary = it }, label = { Text("Call notes / next action") }, minLines = 2)
+                            }
+                        },
+                        confirmButton = { TextButton(onClick = { onUpdateCall(call.copy(outcome = callOutcome.trim(), customerResponse = callResponse.trim(), summary = callSummary.trim())); editingCall = null }) { Text("SAVE") } },
+                        dismissButton = { TextButton(onClick = { editingCall = null }) { Text("CANCEL") } }
+                    )
+                }
                 editingLead?.let { lead ->
                     AlertDialog(
                         onDismissRequest = { editingLead = null },
