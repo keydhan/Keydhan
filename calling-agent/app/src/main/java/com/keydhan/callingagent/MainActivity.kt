@@ -25,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
     private val database by lazy { AppDatabase.get(applicationContext) }
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
                                             mobile = incoming.mobile.ifBlank { existing.mobile },
                                             customerId = incoming.customerId.ifBlank { existing.customerId },
                                             address = incoming.address.ifBlank { existing.address },
+                                            customFields = runCatching { JSONObject(existing.customFields).apply { val incomingFields = JSONObject(incoming.customFields); incomingFields.keys().forEach { key -> if (incomingFields.optString(key).isNotBlank()) put(key, incomingFields.opt(key)) } }.toString() }.getOrDefault(incoming.customFields),
                                             product = incoming.product.ifBlank { existing.product },
                                             status = incoming.status.ifBlank { existing.status },
                                             remarks = incoming.remarks.ifBlank { existing.remarks },
@@ -382,6 +384,9 @@ private fun KeyDhanApp(
                                         Text("${lead.mobile} • ${lead.product}")
                                         if (lead.customerId.isNotBlank()) Text("Customer ID: ${lead.customerId}")
                                         if (lead.address.isNotBlank()) Text("Address: ${lead.address}")
+                                        runCatching { JSONObject(lead.customFields) }.getOrNull()?.let { fields ->
+                                            fields.keys().forEach { fieldName -> Text("$fieldName: ${fields.optString(fieldName)}") }
+                                        }
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
                                         lead.followUpAt?.let { Text("Follow-up: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))}") }
