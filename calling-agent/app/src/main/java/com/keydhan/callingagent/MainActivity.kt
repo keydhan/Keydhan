@@ -223,7 +223,7 @@ private fun KeyDhanApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Follow-ups", "AI Assist").forEach { item ->
+                    listOf("Dashboard", "My CRM", "Add Lead", "Excel", "Backup", "Call Log", "Remarks Review", "Follow-ups", "AI Assist").forEach { item ->
                         FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
@@ -340,6 +340,27 @@ private fun KeyDhanApp(
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
                                         OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt; editCustomerId = lead.customerId; editAddress = lead.address }) { Text("UPDATE FOLLOW-UP") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    "Remarks Review" -> {
+                        Text("Remarks Classification Review", style = MaterialTheme.typography.titleLarge)
+                        Text("Offline keyword suggestions only. Confirm or correct each result; ambiguous notes are flagged.")
+                        val reviewItems = calls.map { call -> call to RemarksClassifier.classify(listOf(call.outcome, call.customerResponse, call.summary).filter { it.isNotBlank() }.joinToString(" ")) }
+                        Text("Needs review: ${reviewItems.count { it.second.needsReview }} • Classified: ${reviewItems.count { !it.second.needsReview }}")
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(reviewItems, key = { it.first.callId }) { (call, assessment) ->
+                                val lead = leads.firstOrNull { it.leadId == call.leadId }
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(lead?.customerName ?: "Lead", style = MaterialTheme.typography.titleMedium)
+                                        Text(lead?.mobile.orEmpty())
+                                        Text("Existing outcome: ${call.outcome.ifBlank { "Not set" }}")
+                                        Text("Suggested: ${assessment.category} (${assessment.confidence})")
+                                        Text("Remarks: ${call.customerResponse} ${call.summary}")
+                                        OutlinedButton(onClick = { editingCall = call; callOutcome = assessment.category; callResponse = call.customerResponse; callSummary = call.summary }) { Text("REVIEW / CONFIRM") }
                                     }
                                 }
                             }
