@@ -229,11 +229,15 @@ private fun KeyDhanApp(
                 }
                 when (selected) {
                     "Dashboard" -> {
-                        val attemptedIds = calls.map { it.leadId }.toSet()
+                        val leadAssessments = leads.associate { it.leadId to RemarksClassifier.classify(it.remarks) }
+                        val meaningfulLeadRemarks = leads.filter { it.remarks.isNotBlank() && leadAssessments[it.leadId]?.needsReview == false }.map { it.leadId }.toSet()
+                        val attemptedIds = (calls.map { it.leadId } + meaningfulLeadRemarks).toSet()
                         val connectedWords = listOf("connected", "interested", "callback", "call back", "talked", "answered", "converted")
                         val notConnectedWords = listOf("no answer", "not picked", "busy", "unreachable", "failed", "switched off")
-                        val connectedIds = calls.filter { call -> connectedWords.any { call.outcome.contains(it, true) || call.customerResponse.contains(it, true) || call.summary.contains(it, true) } }.map { it.leadId }.toSet()
-                        val notConnectedIds = calls.filter { call -> notConnectedWords.any { call.outcome.contains(it, true) || call.customerResponse.contains(it, true) || call.summary.contains(it, true) } }.map { it.leadId }.toSet()
+                        val connectedIds = (calls.filter { call -> connectedWords.any { call.outcome.contains(it, true) || call.customerResponse.contains(it, true) || call.summary.contains(it, true) } }.map { it.leadId } +
+                            leads.filter { lead -> connectedWords.any { lead.remarks.contains(it, true) || lead.status.contains(it, true) } }.map { it.leadId }).toSet()
+                        val notConnectedIds = (calls.filter { call -> notConnectedWords.any { call.outcome.contains(it, true) || call.customerResponse.contains(it, true) || call.summary.contains(it, true) } }.map { it.leadId } +
+                            leads.filter { lead -> notConnectedWords.any { lead.remarks.contains(it, true) || lead.status.contains(it, true) } }.map { it.leadId }).toSet()
                         val nonAttempted = leads.count { it.leadId !in attemptedIds }
                         val attempted = leads.size - nonAttempted
                         val connected = leads.count { it.leadId in connectedIds }
