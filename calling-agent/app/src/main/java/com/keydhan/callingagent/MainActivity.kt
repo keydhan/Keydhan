@@ -172,7 +172,7 @@ private fun KeyDhanApp(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("My CRM", "Add Lead", "Excel", "Call Log", "AI Assist").forEach { item ->
+                    listOf("My CRM", "Add Lead", "Excel", "Call Log", "Follow-ups", "AI Assist").forEach { item ->
                         FilterChip(selected == item, onClick = { selected = item }, label = { Text(item) })
                     }
                 }
@@ -209,6 +209,29 @@ private fun KeyDhanApp(
                         if (importMessage.isNotBlank()) Text(importMessage)
                         if (exportMessage.isNotBlank()) Text(exportMessage)
                         Text("Import matches Lead_ID first, then mobile number. Missing columns or rows never delete existing leads. Existing remarks and call history are preserved.")
+                    }
+                    "Follow-ups" -> {
+                        val followUpLeads = leads.filter { it.followUpAt != null }.sortedBy { it.followUpAt }
+                        val now = System.currentTimeMillis()
+                        Text("Follow-up Tracker", style = MaterialTheme.typography.titleLarge)
+                        Text("Pending: ${followUpLeads.count { (it.followUpAt ?: Long.MAX_VALUE) >= now }} • Overdue: ${followUpLeads.count { (it.followUpAt ?: Long.MAX_VALUE) < now }}")
+                        if (followUpLeads.isEmpty()) Text("No follow-ups scheduled. Open a Lead and use UPDATE to set a follow-up date.")
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(followUpLeads, key = { it.leadId }) { lead ->
+                                val due = lead.followUpAt ?: 0L
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Text(lead.customerName, style = MaterialTheme.typography.titleMedium)
+                                        Text(lead.mobile)
+                                        Text("Due: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(due))}")
+                                        Text(if (due < now) "OVERDUE" else "UPCOMING", color = if (due < now) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                                        Text("Status: ${lead.status}")
+                                        if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
+                                        OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt }) { Text("UPDATE FOLLOW-UP") }
+                                    }
+                                }
+                            }
+                        }
                     }
                     "Call Log" -> {
                         Text("Call History & Outcomes", style = MaterialTheme.typography.titleLarge)
