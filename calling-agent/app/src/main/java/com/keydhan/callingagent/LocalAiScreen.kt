@@ -149,7 +149,7 @@ fun LocalAiScreen() {
                     generationJob = scope.launch {
                         busy = true
                         answer = ""
-                        status = "Generating reply on this phone..."
+                        status = "Generating a short reply on this phone. You can cancel if it takes too long."
                         try {
                             withTimeout(60_000L) {
                                 active.ask(question).collect { message ->
