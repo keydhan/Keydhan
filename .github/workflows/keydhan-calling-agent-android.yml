@@ -31,10 +31,6 @@ jobs:
         with:
           gradle-version: "8.13"
 
-      - name: Generate official Gradle Wrapper
-        working-directory: calling-agent
-        run: gradle wrapper --gradle-version 8.13 --distribution-type bin
-
       - name: Verify wrapper
         working-directory: calling-agent
         run: bash gradlew --version
