@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -634,8 +635,12 @@ private fun KeyDhanApp(
                                     val urgent = label == "MISSED FOLLOW UP" && count > 0
                                     val dueToday = label == "TODAY FOLLOW UP" && count > 0
                                     Card(
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { dashboardFilter = filter; selected = "My CRM"; search = ""; leadPriorityFilter = "All" },
+                                        modifier = Modifier.weight(1f).clickable {
+                                            dashboardFilter = filter
+                                            selected = "My CRM"
+                                            search = ""
+                                            leadPriorityFilter = "All"
+                                        },
                                         colors = CardDefaults.cardColors(
                                             containerColor = when {
                                                 urgent -> androidx.compose.ui.graphics.Color(0xFF4A2632)
