@@ -185,6 +185,7 @@ private fun KeyDhanApp(
     var dashboardFilter by remember { mutableStateOf("All") }
     var search by remember { mutableStateOf("") }
     var leadPriorityFilter by remember { mutableStateOf("All") }
+    var followUpFilter by remember { mutableStateOf("All") }
     var mobile by remember { mutableStateOf("") }
     var customer by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("Personal Loan") }
@@ -494,10 +495,34 @@ private fun KeyDhanApp(
                         Text("Backup includes Leads, Call_History and Knowledge sheets. Restore merges records and keeps existing local records; it does not delete records missing from the backup.", style = MaterialTheme.typography.bodySmall)
                     }
                     "Follow-ups" -> {
-                        val followUpLeads = leads.filter { it.followUpAt != null }.sortedBy { it.followUpAt }
                         val now = System.currentTimeMillis()
-                        Text("Follow-up Tracker", style = MaterialTheme.typography.titleLarge)
-                        Text("Pending: ${followUpLeads.count { (it.followUpAt ?: Long.MAX_VALUE) >= now }} • Overdue: ${followUpLeads.count { (it.followUpAt ?: Long.MAX_VALUE) < now }}")
+                        val cal = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
+                        val todayStart = cal.timeInMillis
+                        cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+                        val tomorrowStart = cal.timeInMillis
+                        cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+                        val dayAfterTomorrow = cal.timeInMillis
+                        val allFollowUps = leads.filter { it.followUpAt != null }.sortedBy { it.followUpAt }
+                        val overdueCount = allFollowUps.count { (it.followUpAt ?: Long.MAX_VALUE) < todayStart }
+                        val todayCount = allFollowUps.count { (it.followUpAt ?: 0L) in todayStart until tomorrowStart }
+                        val tomorrowCount = allFollowUps.count { (it.followUpAt ?: 0L) in tomorrowStart until dayAfterTomorrow }
+                        val followUpLeads = allFollowUps.filter { lead ->
+                            val due = lead.followUpAt ?: 0L
+                            when (followUpFilter) {
+                                "Overdue" -> due < todayStart
+                                "Today" -> due in todayStart until tomorrowStart
+                                "Tomorrow" -> due in tomorrowStart until dayAfterTomorrow
+                                "Upcoming" -> due >= dayAfterTomorrow
+                                else -> true
+                            }
+                        }
+                        Text("Follow-up Centre", style = MaterialTheme.typography.titleLarge)
+                        Text("Total: ${allFollowUps.size} • Overdue: $overdueCount • Today: $todayCount • Tomorrow: $tomorrowCount")
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("All", "Overdue", "Today", "Tomorrow", "Upcoming").forEach { filter ->
+                                FilterChip(selected = followUpFilter == filter, onClick = { followUpFilter = filter }, label = { Text(filter) })
+                            }
+                        }
                         if (followUpLeads.isEmpty()) Text("No follow-ups scheduled. Open a Lead and use UPDATE to set a follow-up date.")
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(followUpLeads, key = { it.leadId }) { lead ->
