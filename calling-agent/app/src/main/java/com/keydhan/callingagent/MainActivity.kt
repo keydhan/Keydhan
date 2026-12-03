@@ -1195,11 +1195,16 @@ private fun KeyDhanApp(
                         text = { Text("Are you currently at ${lead.customerName}'s location? If you are there, tap OK to capture this phone's current GPS coordinates and save them to this lead.") },
                         confirmButton = {
                             TextButton(onClick = {
-                                gpsLeadToConfirm = null
                                 val fine = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
                                 val coarse = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                                if (fine || coarse) fetchGpsForLead(lead)
-                                else gpsPermissionLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                                if (fine || coarse) {
+                                    gpsLeadToConfirm = null
+                                    fetchGpsForLead(lead)
+                                } else {
+                                    // Keep the selected lead until the Android permission result returns.
+                                    // The launcher callback needs it to save coordinates to the correct customer.
+                                    gpsPermissionLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                                }
                             }) { Text("OK, FETCH GPS") }
                         },
                         dismissButton = { TextButton(onClick = { gpsLeadToConfirm = null }) { Text("CANCEL") } }
