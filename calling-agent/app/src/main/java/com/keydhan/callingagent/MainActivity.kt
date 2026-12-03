@@ -199,6 +199,18 @@ class MainActivity : ComponentActivity() {
                         }.onFailure { backupMessage = "Backup failed: ${it.message}" }
                     }
                 },
+                onExportReports = { uri, reportLeads, reportCalls, period ->
+                    lifecycleScope.launch {
+                        runCatching {
+                            withContext(Dispatchers.IO) {
+                                val output = contentResolver.openOutputStream(uri) ?: error("Could not create report file")
+                                val teamJson = getSharedPreferences("keydhan_team", android.content.Context.MODE_PRIVATE).getString("members", "[]") ?: "[]"
+                                output.use { com.keydhan.callingagent.data.ReportsExcel.export(reportLeads, reportCalls, teamJson, period, it) }
+                            }
+                        }.onSuccess { exportMessage = "Reports exported successfully to Excel." }
+                            .onFailure { exportMessage = "Report export failed: ${it.message ?: "Unknown error"}" }
+                    }
+                },
                 onRestoreBackup = { uri ->
                     lifecycleScope.launch {
                         runCatching {
@@ -234,7 +246,8 @@ private fun KeyDhanApp(
     onAutoCallStart: (LeadEntity, String) -> Unit,
     onUpdateCall: (CallHistoryEntity) -> Unit,
     onCreateBackup: (Uri) -> Unit,
-    onRestoreBackup: (Uri) -> Unit
+    onRestoreBackup: (Uri) -> Unit,
+    onExportReports: (Uri, List<LeadEntity>, List<CallHistoryEntity>, String) -> Unit
 ) {
     var selected by remember { mutableStateOf("Dashboard") }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -286,6 +299,9 @@ private fun KeyDhanApp(
         if (uri != null) onImportExcel(uri)
     }
     val backupExportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri -> if (uri != null) onCreateBackup(uri) }
+    val reportsExportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) { uri ->
+        if (uri != null) onExportReports(uri, leads, calls, reportRange)
+    }
     val backupImportPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) onRestoreBackup(uri) }
     val exportPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -385,6 +401,8 @@ private fun KeyDhanApp(
                     }
                     "Reports" -> {
                         Text("Reports & Analytics", style = MaterialTheme.typography.headlineSmall)
+                        Button(onClick = { reportsExportPicker.launch("KeyDhan_Reports_${reportRange.replace(" ", "_")}.xlsx") }, modifier = Modifier.fillMaxWidth()) { Text("EXPORT REPORTS TO EXCEL") }
+                        if (exportMessage.isNotBlank()) Text(exportMessage, style = MaterialTheme.typography.bodySmall)
                         Text("Performance is calculated from locally saved CRM leads and call records.")
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("Today", "7 Days", "This Month", "All Time").forEach { range ->
