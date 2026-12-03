@@ -966,13 +966,13 @@ private fun KeyDhanApp(
                                         // Number followed by Call, WhatsApp and Location icon buttons
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                                Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Text("☎", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                                 Spacer(Modifier.width(4.dp))
                                                 Text(lead.mobile, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                             }
                                             Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                                 IconButton(onClick = { onDial(lead) }, modifier = Modifier.size(29.dp)) {
-                                                    Icon(Icons.Default.Call, contentDescription = "Call customer", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                                    Text("☎", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                                                 }
                                                 IconButton(
                                                     onClick = {
@@ -995,7 +995,7 @@ private fun KeyDhanApp(
                                                     enabled = mapQuery.isNotBlank(),
                                                     modifier = Modifier.size(29.dp)
                                                 ) {
-                                                    Icon(Icons.Default.LocationOn, contentDescription = "Open customer location", modifier = Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
+                                                    Text("⌖", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                                                 }
                                             }
                                         }
