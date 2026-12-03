@@ -936,43 +936,113 @@ private fun KeyDhanApp(
                                 key = { it.leadId }
                             ) { lead ->
                                 val latestCall = calls.filter { it.leadId == lead.leadId }.maxByOrNull { it.callAt }
-                                val secondary = lead.followUpAt?.let { "Next: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it))}" }
-                                    ?: latestCall?.let { "Last: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it.callAt))}" }
-                                    ?: "No follow-up"
+                                val followLabel = lead.followUpAt?.let {
+                                    "Follow-up: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it))}"
+                                } ?: "Follow-up: Not set"
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-                                    border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                 ) {
-                                    Column(Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Text(lead.customerName, style = MaterialTheme.typography.titleMedium, maxLines = 1, modifier = Modifier.weight(1f))
-                                            Text(lead.priority.uppercase(), style = MaterialTheme.typography.labelSmall, color = when (lead.priority.lowercase()) {
-                                                "hot" -> androidx.compose.ui.graphics.Color(0xFFFF8A80)
-                                                "cold" -> androidx.compose.ui.graphics.Color(0xFF90CAF9)
-                                                else -> MaterialTheme.colorScheme.primary
-                                            })
+                                    Column(
+                                        Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        // Customer name + priority
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f))
+                                            Text(
+                                                "● ${lead.priority.uppercase()}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = when (lead.priority.lowercase()) {
+                                                    "hot" -> androidx.compose.ui.graphics.Color(0xFFFF8A80)
+                                                    "cold" -> androidx.compose.ui.graphics.Color(0xFF90CAF9)
+                                                    else -> MaterialTheme.colorScheme.primary
+                                                }
+                                            )
                                         }
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Text("${lead.product}  •  ₹${"%,.0f".format(lead.loanAmount)}", style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        // Loan amount + product + current status
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                "₹${"%,.0f".format(lead.loanAmount)}  •  ${lead.product}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                maxLines = 1,
+                                                modifier = Modifier.weight(1f),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
                                             Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                         }
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text(lead.mobile, style = MaterialTheme.typography.bodySmall)
-                                                Text(secondary, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        // Mobile number + quick call
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                                Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Spacer(Modifier.width(5.dp))
+                                                Text(lead.mobile, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                             }
-                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                                Button(onClick = { onDial(lead) }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp), modifier = Modifier.height(34.dp)) {
-                                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(14.dp))
-                                                    Spacer(Modifier.width(4.dp))
-                                                    Text("CALL", style = MaterialTheme.typography.labelMedium)
-                                                }
-                                                OutlinedButton(onClick = { viewingLead = lead }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 5.dp), modifier = Modifier.height(34.dp)) {
-                                                    Text("VIEW", style = MaterialTheme.typography.labelMedium)
-                                                }
+                                            OutlinedButton(
+                                                onClick = { onDial(lead) },
+                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                                modifier = Modifier.height(28.dp)
+                                            ) {
+                                                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(12.dp))
+                                                Spacer(Modifier.width(3.dp))
+                                                Text("CALL", style = MaterialTheme.typography.labelSmall)
+                                            }
+                                        }
+                                        // Follow-up + update + full view
+                                        Row(
+                                            Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                followLabel,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                maxLines = 1,
+                                                modifier = Modifier.weight(1f),
+                                                color = if (lead.followUpAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                                TextButton(
+                                                    onClick = {
+                                                        editRemarks = lead.remarks
+                                                        editStatus = lead.status
+                                                        editFollowUpAt = lead.followUpAt
+                                                        editCustomerId = lead.customerId
+                                                        editAddress = lead.address
+                                                        editSource = lead.source
+                                                        editOwner = lead.ownerId
+                                                        editPriority = lead.priority
+                                                        editLoanAmount = lead.loanAmount.toString()
+                                                        editBusinessType = lead.businessType
+                                                        editBusinessVintage = lead.businessVintageMonths.toString()
+                                                        editCity = lead.city
+                                                        editState = lead.state
+                                                        editPinCode = lead.pinCode
+                                                        editingLead = lead
+                                                    },
+                                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                                                    modifier = Modifier.height(28.dp)
+                                                ) { Text("UPDATE", style = MaterialTheme.typography.labelSmall) }
+                                                TextButton(
+                                                    onClick = { viewingLead = lead },
+                                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
+                                                    modifier = Modifier.height(28.dp)
+                                                ) { Text("VIEW", style = MaterialTheme.typography.labelSmall) }
                                             }
                                         }
                                     }
