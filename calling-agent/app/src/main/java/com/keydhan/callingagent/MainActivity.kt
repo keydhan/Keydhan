@@ -1166,17 +1166,6 @@ private fun KeyDhanApp(
                                                 editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
                                                 editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
                                                 editingLead = lead
-                                                showFollowUpPicker = true
-                                            }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) {
-                                                Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
-                                            }
-                                            TextButton(onClick = {
-                                                editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
-                                                editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
-                                                editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
-                                                editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
-                                                editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
-                                                editingLead = lead
                                             }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
                                                 Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                             }
@@ -1354,6 +1343,7 @@ private fun KeyDhanApp(
                                     Button(
                                         onClick = {
                                             viewingLead = null
+                                            editName = lead.customerName; editMobile = lead.mobile
                                             editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                             editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                             editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
