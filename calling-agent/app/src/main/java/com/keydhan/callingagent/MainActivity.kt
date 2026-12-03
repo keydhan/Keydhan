@@ -270,6 +270,11 @@ private fun KeyDhanApp(
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val teamPrefs = remember { context.getSharedPreferences("keydhan_team", android.content.Context.MODE_PRIVATE) }
+    var teamJson by remember { mutableStateOf(teamPrefs.getString("members", "[]") ?: "[]") }
+    var teamName by remember { mutableStateOf("") }
+    var teamRole by remember { mutableStateOf("Sales Executive") }
+    var teamTarget by remember { mutableStateOf("") }
     var editingCall by remember { mutableStateOf<CallHistoryEntity?>(null) }
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
@@ -301,7 +306,7 @@ private fun KeyDhanApp(
                     }
                     HorizontalDivider()
                     Text("WORKSPACE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    listOf("Dashboard", "My CRM", "Add Lead", "Loan Pipeline", "Follow-ups", "Call Log").forEach { item ->
+                    listOf("Dashboard", "My CRM", "Add Lead", "Loan Pipeline", "Team & Targets", "Follow-ups", "Call Log").forEach { item ->
                         NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
                             onClick = { selected = item; drawerScope.launch { drawerState.close() } },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
@@ -331,6 +336,50 @@ private fun KeyDhanApp(
             ) {
 
                 when (selected) {
+                    "Team & Targets" -> {
+                        Text("Team Management & Targets", style = MaterialTheme.typography.headlineSmall)
+                        Text("Manage local team roles and monthly disbursement targets. Lead ownership uses the employee name in Lead Owner.")
+                        OutlinedTextField(teamName, { teamName = it }, label = { Text("Employee Name") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(teamRole, { teamRole = it }, label = { Text("Role: Admin / Manager / TL / Sales Executive") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(teamTarget, { teamTarget = it.filter { ch -> ch.isDigit() || ch == '.' } }, label = { Text("Monthly Disbursement Target (₹)") }, modifier = Modifier.fillMaxWidth())
+                        Button(onClick = {
+                            if (teamName.isNotBlank()) {
+                                val members = runCatching { org.json.JSONArray(teamJson) }.getOrElse { org.json.JSONArray() }
+                                val member = JSONObject().put("name", teamName.trim()).put("role", teamRole.trim()).put("target", teamTarget.toDoubleOrNull() ?: 0.0)
+                                var replaced = false
+                                for (i in 0 until members.length()) {
+                                    val old = members.optJSONObject(i) ?: continue
+                                    if (old.optString("name").equals(teamName.trim(), true)) { members.put(i, member); replaced = true; break }
+                                }
+                                if (!replaced) members.put(member)
+                                teamJson = members.toString()
+                                teamPrefs.edit().putString("members", teamJson).apply()
+                                teamName = ""; teamTarget = ""; teamRole = "Sales Executive"
+                            }
+                        }, enabled = teamName.isNotBlank()) { Text("SAVE TEAM MEMBER / TARGET") }
+                        val members = remember(teamJson) { runCatching { org.json.JSONArray(teamJson) }.getOrElse { org.json.JSONArray() } }
+                        Text("TEAM SCORECARD", style = MaterialTheme.typography.titleMedium)
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items((0 until members.length()).mapNotNull { members.optJSONObject(it) }) { member ->
+                                val name = member.optString("name")
+                                val owned = leads.filter { it.ownerId.equals(name, true) }
+                                val target = member.optDouble("target", 0.0)
+                                val disbursed = owned.filter { it.status.equals("Disbursed", true) }
+                                val achieved = disbursed.sumOf { loan -> runCatching { JSONObject(loan.customFields).optDouble("disbursedAmount", loan.loanAmount) }.getOrDefault(loan.loanAmount) }
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(name, style = MaterialTheme.typography.titleMedium)
+                                        Text(member.optString("role"))
+                                        Text("Monthly Target: ₹" + "%,.0f".format(target))
+                                        Text("Disbursed cases: " + disbursed.size + " • Achievement: ₹" + "%,.0f".format(achieved))
+                                        val progress = if (target > 0) (achieved / target).toFloat().coerceIn(0f, 1f) else 0f
+                                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                                        Text("Assigned leads: " + owned.size + " • Target achievement: " + (if (target > 0) "%.1f".format(progress * 100) else "0.0") + "%")
+                                    }
+                                }
+                            }
+                        }
+                    }
                     "Loan Pipeline" -> {
                         val stages = listOf("New Lead", "Attempted", "Connected", "Interested", "Documents Pending", "Login/Attempt", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Rejected", "Not Interested")
                         Text("Loan Pipeline", style = MaterialTheme.typography.headlineSmall)
