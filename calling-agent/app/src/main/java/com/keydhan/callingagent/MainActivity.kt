@@ -362,6 +362,10 @@ private fun KeyDhanApp(
                                 "Connected" -> lead.leadId in connectedIds
                                 "Not Connected" -> lead.leadId in notConnectedIds && lead.leadId !in connectedIds
                                 "Callback" -> lead.status.contains("callback", true) || lead.remarks.contains("callback", true) || lead.remarks.contains("call back", true)
+                                "Follow Up" -> lead.followUpAt != null
+                                "Today Follow Up" -> (lead.followUpAt ?: 0L) in todayStart until tomorrowStart
+                                "Missed Follow Up" -> lead.followUpAt != null && (lead.followUpAt ?: Long.MAX_VALUE) < todayStart
+                                "Tomorrow Follow Up" -> (lead.followUpAt ?: 0L) in tomorrowStart until dayAfterTomorrow
                                 "Converted" -> lead.status.contains("converted", true)
                                 else -> true
                             }
