@@ -253,6 +253,16 @@ private fun KeyDhanApp(
 
                 when (selected) {
                     "Dashboard" -> {
+                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF123B35))) {
+                            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("🛡", style = MaterialTheme.typography.titleLarge)
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("YOUR DATA STAYS ON THIS DEVICE", color = androidx.compose.ui.graphics.Color(0xFF8FE0B5), style = MaterialTheme.typography.labelLarge)
+                                    Text("CRM leads and call logs are stored locally. No automatic KeyDhan cloud sync is configured.", color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+
                         val leadAssessments = leads.associate { it.leadId to RemarksClassifier.classify(it.remarks) }
                         val meaningfulLeadRemarks = leads.filter { it.remarks.isNotBlank() && leadAssessments[it.leadId]?.needsReview == false }.map { it.leadId }.toSet()
                         val attemptedIds = (calls.map { it.leadId } + meaningfulLeadRemarks).toSet()
@@ -377,6 +387,8 @@ private fun KeyDhanApp(
                         Text("AI-style remarks scan is a keyword-based preliminary classification in this offline version; ambiguous remarks need manual review.")
                     }
                     "Add Lead" -> {
+                        Text("🔒 Customer details are saved in this app's local database on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+
                         OutlinedTextField(customer, { customer = it }, label = { Text("Customer name") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(mobile, { mobile = it }, label = { Text("Mobile number") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(product, { product = it }, label = { Text("Loan / Product") }, modifier = Modifier.fillMaxWidth())
@@ -418,7 +430,8 @@ private fun KeyDhanApp(
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("KEYDHAN™ CLOUD BACKUP", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                                 Text("Protect your sales data", style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White)
-                                Text("Export your complete CRM backup to Google Drive, Microsoft OneDrive, JioCloud or another installed storage provider. Select the cloud location in the Android file picker.", color = androidx.compose.ui.graphics.Color(0xFFD6DEEA), style = MaterialTheme.typography.bodyMedium)
+                                Text("CRM data stays on this device unless you manually export a backup. Choose Google Drive, Microsoft OneDrive, JioCloud or another available storage location in the Android file picker.", color = androidx.compose.ui.graphics.Color(0xFFD6DEEA), style = MaterialTheme.typography.bodyMedium)
+                                Text("No automatic cloud upload or background sync is configured.", color = androidx.compose.ui.graphics.Color(0xFF8FE0B5), style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         Text("CLOUD BACKUP", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
