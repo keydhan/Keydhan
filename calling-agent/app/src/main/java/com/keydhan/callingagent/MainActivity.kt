@@ -128,7 +128,34 @@ class MainActivity : ComponentActivity() {
                     }
                     startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${lead.mobile}")))
                 },
-                onUpdateCall = { call -> lifecycleScope.launch { database.calls().append(call) } },
+                onUpdateCall = { call ->
+                    lifecycleScope.launch {
+                        database.calls().append(call)
+                        val lead = database.leads().get(call.leadId)
+                        if (lead != null) {
+                            val text = listOf(call.outcome, call.customerResponse, call.summary).joinToString(" ").lowercase()
+                            val nextStatus = when {
+                                listOf("not interested", "do not call", "dnd").any { text.contains(it) } -> "Not Interested"
+                                text.contains("disbursed") -> "Disbursed"
+                                text.contains("sanction") -> "Sanctioned"
+                                text.contains("underwriting") || text.contains("uw") -> "Underwriting"
+                                text.contains("pd/fi") || text.contains("field verification") -> "PD/FI"
+                                text.contains("document") -> "Documents Pending"
+                                text.contains("login") || text.contains("attempt") -> "Login/Attempt"
+                                text.contains("callback") || text.contains("call back") || text.contains("interested") || text.contains("connected") || text.contains("answered") -> "Connected"
+                                text.contains("no answer") || text.contains("busy") || text.contains("unreachable") || text.contains("not connected") || text.contains("switched off") || text.contains("failed") -> "Attempted"
+                                else -> lead.status
+                            }
+                            val callNote = listOf(call.customerResponse, call.summary).filter { it.isNotBlank() }.joinToString(" | ")
+                            database.leads().upsert(lead.copy(
+                                status = nextStatus,
+                                remarks = if (callNote.isNotBlank()) callNote else lead.remarks,
+                                followUpAt = call.followUpAt ?: lead.followUpAt,
+                                updatedAt = System.currentTimeMillis()
+                            ))
+                        }
+                    }
+                },
                 onCreateBackup = { uri ->
                     lifecycleScope.launch {
                         runCatching {
