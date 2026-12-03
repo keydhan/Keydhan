@@ -292,6 +292,8 @@ private fun KeyDhanApp(
     var note by remember { mutableStateOf("") }
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var viewingLead by remember { mutableStateOf<LeadEntity?>(null) }
+    var editName by remember { mutableStateOf("") }
+    var editMobile by remember { mutableStateOf("") }
     var editRemarks by remember { mutableStateOf("") }
     var editCustomerId by remember { mutableStateOf("") }
     var editAddress by remember { mutableStateOf("") }
@@ -306,6 +308,9 @@ private fun KeyDhanApp(
     var editPinCode by remember { mutableStateOf("") }
     var editStatus by remember { mutableStateOf("New") }
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
+    var followUpLead by remember { mutableStateOf<LeadEntity?>(null) }
+    var priorityMenuExpanded by remember { mutableStateOf(false) }
+    var statusMenuExpanded by remember { mutableStateOf(false) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var gpsLeadToConfirm by remember { mutableStateOf<LeadEntity?>(null) }
@@ -1147,6 +1152,14 @@ private fun KeyDhanApp(
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) androidx.compose.ui.graphics.Color(0xFFE4C56A) else androidx.compose.ui.graphics.Color(0xFFAAB8CC))
                                             TextButton(onClick = {
+                                                followUpLead = lead
+                                                editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
+                                                showFollowUpPicker = true
+                                            }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) {
+                                                Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                            }
+                                            TextButton(onClick = {
+                                                editName = lead.customerName; editMobile = lead.mobile
                                                 editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                                 editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                                 editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
@@ -1201,6 +1214,10 @@ private fun KeyDhanApp(
                                             dateCal.set(java.util.Calendar.HOUR_OF_DAY, hour)
                                             dateCal.set(java.util.Calendar.MINUTE, minute)
                                             editFollowUpAt = dateCal.timeInMillis
+                                            followUpLead?.let { target ->
+                                                onUpdateLead(target.copy(followUpAt = dateCal.timeInMillis))
+                                                followUpLead = null
+                                            }
                                         },
                                         dateCal.get(java.util.Calendar.HOUR_OF_DAY),
                                         dateCal.get(java.util.Calendar.MINUTE),
@@ -1208,7 +1225,7 @@ private fun KeyDhanApp(
                                     ).show()
                                 }
                             }) { Text("NEXT: SET TIME") } },
-                            dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
+                            dismissButton = { TextButton(onClick = { showFollowUpPicker = false; followUpLead = null }) { Text("CANCEL") } }
                         ) { DatePicker(state = pickerState) }
                     }
                 }
@@ -1390,17 +1407,29 @@ private fun KeyDhanApp(
                                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
+                                    OutlinedTextField(editName, { editName = it }, label = { Text("Customer Name") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).takeLast(10) }, label = { Text("Mobile Number") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editOwner, { editOwner = it }, label = { Text("Lead Owner / Employee ID") }, modifier = Modifier.fillMaxWidth())
-                                    OutlinedTextField(editPriority, { editPriority = it }, label = { Text("Priority (Hot / Warm / Cold)") }, modifier = Modifier.fillMaxWidth())
+                                    Box(Modifier.fillMaxWidth()) {
+                                        OutlinedButton(onClick = { priorityMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text("Priority: $editPriority") }
+                                        DropdownMenu(expanded = priorityMenuExpanded, onDismissRequest = { priorityMenuExpanded = false }) {
+                                            listOf("Hot", "Warm", "Cold").forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { editPriority = option; priorityMenuExpanded = false }) }
+                                        }
+                                    }
                                     OutlinedTextField(editLoanAmount, { editLoanAmount = it }, label = { Text("Loan Amount (₹)") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editBusinessType, { editBusinessType = it }, label = { Text("Business Type") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editBusinessVintage, { editBusinessVintage = it }, label = { Text("Business Vintage (months)") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editCity, { editCity = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editState, { editState = it }, label = { Text("State") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editPinCode, { editPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") }, modifier = Modifier.fillMaxWidth())
-                                    OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") }, modifier = Modifier.fillMaxWidth())
+                                    Box(Modifier.fillMaxWidth()) {
+                                        OutlinedButton(onClick = { statusMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) { Text("Status: $editStatus") }
+                                        DropdownMenu(expanded = statusMenuExpanded, onDismissRequest = { statusMenuExpanded = false }) {
+                                            listOf("New", "Attempted", "Connected", "Interested", "Follow-up", "Documents Pending", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Converted", "Not Interested").forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { editStatus = option; statusMenuExpanded = false }) }
+                                        }
+                                    }
                                     OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3, modifier = Modifier.fillMaxWidth())
                                     OutlinedButton(onClick = { showFollowUpPicker = true }, modifier = Modifier.fillMaxWidth()) {
                                         Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE & TIME" else "CHANGE FOLLOW-UP DATE & TIME")
@@ -1419,6 +1448,7 @@ private fun KeyDhanApp(
                                     Button(
                                         onClick = {
                                             onUpdateLead(lead.copy(
+                                                customerName = formatCustomerName(editName), mobile = editMobile.trim(),
                                                 status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
                                                 followUpAt = editFollowUpAt, address = editAddress.trim(),
                                                 source = editSource.trim(), ownerId = editOwner.trim(),
