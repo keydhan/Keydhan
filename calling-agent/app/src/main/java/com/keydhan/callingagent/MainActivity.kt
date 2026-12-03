@@ -1,5 +1,6 @@
 package com.keydhan.callingagent
 
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -241,6 +242,7 @@ private fun KeyDhanApp(
     var editStatus by remember { mutableStateOf("New") }
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     var editingCall by remember { mutableStateOf<CallHistoryEntity?>(null) }
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
@@ -665,7 +667,31 @@ private fun KeyDhanApp(
                         val pickerState = rememberDatePickerState(initialSelectedDateMillis = editFollowUpAt ?: System.currentTimeMillis())
                         DatePickerDialog(
                             onDismissRequest = { showFollowUpPicker = false },
-                            confirmButton = { TextButton(onClick = { editFollowUpAt = pickerState.selectedDateMillis; showFollowUpPicker = false }) { Text("SET DATE") } },
+                            confirmButton = { TextButton(onClick = {
+                                val selectedMillis = pickerState.selectedDateMillis
+                                showFollowUpPicker = false
+                                if (selectedMillis != null) {
+                                    val dateCal = java.util.Calendar.getInstance().apply {
+                                        timeInMillis = selectedMillis
+                                        val oldCal = java.util.Calendar.getInstance().apply { timeInMillis = editFollowUpAt ?: System.currentTimeMillis() }
+                                        set(java.util.Calendar.HOUR_OF_DAY, oldCal.get(java.util.Calendar.HOUR_OF_DAY))
+                                        set(java.util.Calendar.MINUTE, oldCal.get(java.util.Calendar.MINUTE))
+                                        set(java.util.Calendar.SECOND, 0)
+                                        set(java.util.Calendar.MILLISECOND, 0)
+                                    }
+                                    TimePickerDialog(
+                                        context,
+                                        { _, hour, minute ->
+                                            dateCal.set(java.util.Calendar.HOUR_OF_DAY, hour)
+                                            dateCal.set(java.util.Calendar.MINUTE, minute)
+                                            editFollowUpAt = dateCal.timeInMillis
+                                        },
+                                        dateCal.get(java.util.Calendar.HOUR_OF_DAY),
+                                        dateCal.get(java.util.Calendar.MINUTE),
+                                        false
+                                    ).show()
+                                }
+                            }) { Text("NEXT: SET TIME") } },
                             dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
                         ) { DatePicker(state = pickerState) }
                     }
@@ -706,7 +732,7 @@ private fun KeyDhanApp(
                                 OutlinedTextField(editPinCode, { editPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") })
                                 OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
                                 OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
-                                OutlinedButton(onClick = { showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE" else "CHANGE FOLLOW-UP DATE") }
+                                OutlinedButton(onClick = { showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE & TIME" else "CHANGE FOLLOW-UP DATE & TIME") }
                                 if (editFollowUpAt != null) {
                                     Text("Selected: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(editFollowUpAt!!))}")
                                     TextButton(onClick = { editFollowUpAt = null }) { Text("CLEAR FOLLOW-UP") }
