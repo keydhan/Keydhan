@@ -635,7 +635,7 @@ private fun KeyDhanApp(
                                     val dueToday = label == "TODAY FOLLOW UP" && count > 0
                                     Card(
                                         modifier = Modifier.weight(1f),
-                                        onClick = { dashboardFilter = filter },
+                                        onClick = { dashboardFilter = filter; selected = "My CRM"; search = ""; leadPriorityFilter = "All" },
                                         colors = CardDefaults.cardColors(
                                             containerColor = when {
                                                 urgent -> androidx.compose.ui.graphics.Color(0xFF4A2632)
@@ -882,10 +882,46 @@ private fun KeyDhanApp(
                         }
                         val query = search.trim()
                         val visibleLeads = leads.filter { lead ->
+                            val leadCalls = calls.filter { it.leadId == lead.leadId }
+                            val leadAttempted = leadCalls.isNotEmpty() || (lead.remarks.isNotBlank() && !RemarksClassifier.classify(lead.remarks).needsReview)
+                            val leadConnected = leadCalls.any { call ->
+                                listOf(call.outcome, call.customerResponse, call.summary).any { value ->
+                                    listOf("connected", "interested", "callback", "call back", "talked", "answered", "converted").any { value.contains(it, true) }
+                                }
+                            } || listOf(lead.status, lead.remarks).any { value ->
+                                listOf("connected", "interested", "callback", "call back", "talked", "answered", "converted").any { value.contains(it, true) }
+                            }
+                            val leadNotConnected = leadCalls.any { call ->
+                                listOf(call.outcome, call.customerResponse, call.summary).any { value ->
+                                    listOf("no answer", "not picked", "busy", "unreachable", "failed", "switched off").any { value.contains(it, true) }
+                                }
+                            } || listOf(lead.status, lead.remarks).any { value ->
+                                listOf("no answer", "not picked", "busy", "unreachable", "failed", "switched off").any { value.contains(it, true) }
+                            }
+                            val nowCal = java.util.Calendar.getInstance()
+                            nowCal.set(java.util.Calendar.HOUR_OF_DAY, 0); nowCal.set(java.util.Calendar.MINUTE, 0); nowCal.set(java.util.Calendar.SECOND, 0); nowCal.set(java.util.Calendar.MILLISECOND, 0)
+                            val dayStart = nowCal.timeInMillis
+                            nowCal.add(java.util.Calendar.DAY_OF_YEAR, 1); val nextDay = nowCal.timeInMillis
+                            nowCal.add(java.util.Calendar.DAY_OF_YEAR, 1); val afterNextDay = nowCal.timeInMillis
+                            val due = lead.followUpAt ?: 0L
+                            val dashboardMatch = when (dashboardFilter) {
+                                "Non-Attempted" -> !leadAttempted
+                                "Attempted" -> leadAttempted
+                                "Connected" -> leadConnected
+                                "Not Connected" -> leadNotConnected && !leadConnected
+                                "Callback" -> lead.status.contains("callback", true) || lead.remarks.contains("callback", true) || lead.remarks.contains("call back", true)
+                                "Follow Up" -> lead.followUpAt != null
+                                "Today Follow Up" -> due in dayStart until nextDay
+                                "Missed Follow Up" -> lead.followUpAt != null && due < dayStart
+                                "Tomorrow Follow Up" -> due in nextDay until afterNextDay
+                                "Converted" -> lead.status.contains("converted", true)
+                                else -> true
+                            }
+                            dashboardMatch &&
                             (leadPriorityFilter == "All" || lead.priority.equals(leadPriorityFilter, true)) &&
                             (query.isBlank() || listOf(lead.customerName, lead.mobile, lead.product, lead.city, lead.state, lead.pinCode, lead.status).any { it.contains(query, true) })
                         }
-                        Text("Showing ${visibleLeads.size} of ${leads.size} leads")
+                        Text("Showing ${visibleLeads.size} of ${leads.size} leads • Filter: ${dashboardFilter}")
                         LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(
                                 visibleLeads,
