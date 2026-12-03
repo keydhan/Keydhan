@@ -184,16 +184,6 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 },
-                onAttachDocument = { lead, uri ->
-                    lifecycleScope.launch {
-                        runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-                        val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
-                        val docs = fields.optJSONArray("Loan_Documents") ?: org.json.JSONArray()
-                        docs.put(JSONObject().put("type", "Customer Document").put("uri", uri.toString()).put("name", uri.lastPathSegment ?: "Document").put("addedAt", System.currentTimeMillis()))
-                        fields.put("Loan_Documents", docs)
-                        database.leads().upsert(lead.copy(customFields = fields.toString(), updatedAt = System.currentTimeMillis()))
-                    }
-                },
                 onCreateBackup = { uri ->
                     lifecycleScope.launch {
                         runCatching {
@@ -242,8 +232,7 @@ private fun KeyDhanApp(
     onAutoCallStart: (LeadEntity, String) -> Unit,
     onUpdateCall: (CallHistoryEntity) -> Unit,
     onCreateBackup: (Uri) -> Unit,
-    onRestoreBackup: (Uri) -> Unit,
-    onAttachDocument: (LeadEntity, Uri) -> Unit
+    onRestoreBackup: (Uri) -> Unit
 ) {
     var selected by remember { mutableStateOf("Dashboard") }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -285,13 +274,6 @@ private fun KeyDhanApp(
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
     var callSummary by remember { mutableStateOf("") }
-    var documentLead by remember { mutableStateOf<LeadEntity?>(null) }
-    val documentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val lead = documentLead
-        if (uri != null && lead != null) onAttachDocument(lead, uri)
-        documentLead = null
-    }
-
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
     }
@@ -366,23 +348,15 @@ private fun KeyDhanApp(
                                             HorizontalDivider()
                                             Text(lead.customerName, style = MaterialTheme.typography.titleSmall)
                                             Text("${lead.mobile} • ${lead.product} • ₹${"%,.0f".format(lead.loanAmount)}")
-                                            val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
-                                            val docs = fields.optJSONArray("Loan_Documents") ?: org.json.JSONArray()
-                                            Text("Documents attached: ${docs.length()}")
                                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 var showStages by remember(lead.leadId) { mutableStateOf(false) }
                                                 OutlinedButton(onClick = { showStages = true }) { Text("CHANGE STAGE") }
-                                                OutlinedButton(onClick = { documentLead = lead; documentPicker.launch(arrayOf("application/pdf", "image/*")) }) { Text("ATTACH DOC") }
                                                 if (showStages) AlertDialog(
                                                     onDismissRequest = { showStages = false },
-                                                    title = { Text("Move ${lead.customerName}") },
+                                                    title = { Text("Move " + lead.customerName) },
                                                     text = { Column { stages.forEach { next -> TextButton(onClick = { onUpdateLead(lead.copy(status = next, updatedAt = System.currentTimeMillis())); showStages = false }) { Text(next) } } } },
                                                     confirmButton = { TextButton(onClick = { showStages = false }) { Text("CLOSE") } }
                                                 )
-                                            }
-                                            for (i in 0 until docs.length()) {
-                                                val doc = docs.optJSONObject(i) ?: continue
-                                                Text("📎 ${doc.optString("name")}")
                                             }
                                         }
                                         if (stageLeads.isEmpty()) Text("No cases in this stage", style = MaterialTheme.typography.bodySmall)
