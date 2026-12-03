@@ -14,6 +14,16 @@ data class LeadEntity(
     val product: String = "",
     val status: String = "New",
     val remarks: String = "",
+    val source: String = "",
+    val ownerId: String = "",
+    val priority: String = "Warm",
+    val loanAmount: Double = 0.0,
+    val businessType: String = "",
+    val businessVintageMonths: Int = 0,
+    val city: String = "",
+    val state: String = "",
+    val pinCode: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
     val followUpAt: Long? = null,
     val updatedAt: Long = System.currentTimeMillis()
 )
