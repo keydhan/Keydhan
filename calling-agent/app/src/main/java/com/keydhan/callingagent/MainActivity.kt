@@ -201,6 +201,15 @@ private fun KeyDhanApp(
     var editRemarks by remember { mutableStateOf("") }
     var editCustomerId by remember { mutableStateOf("") }
     var editAddress by remember { mutableStateOf("") }
+    var editSource by remember { mutableStateOf("") }
+    var editOwner by remember { mutableStateOf("") }
+    var editPriority by remember { mutableStateOf("Warm") }
+    var editLoanAmount by remember { mutableStateOf("") }
+    var editBusinessType by remember { mutableStateOf("") }
+    var editBusinessVintage by remember { mutableStateOf("") }
+    var editCity by remember { mutableStateOf("") }
+    var editState by remember { mutableStateOf("") }
+    var editPinCode by remember { mutableStateOf("") }
     var editStatus by remember { mutableStateOf("New") }
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
@@ -501,7 +510,7 @@ private fun KeyDhanApp(
                                         Text(if (due < now) "OVERDUE" else "UPCOMING", color = if (due < now) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
-                                        OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt; editCustomerId = lead.customerId; editAddress = lead.address }) { Text("UPDATE FOLLOW-UP") }
+                                        OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt; editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source; editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = if (lead.loanAmount > 0) lead.loanAmount.toString() else ""; editBusinessType = lead.businessType; editBusinessVintage = if (lead.businessVintageMonths > 0) lead.businessVintageMonths.toString() else ""; editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode }) { Text("UPDATE FOLLOW-UP") }
                                     }
                                 }
                             }
@@ -634,6 +643,15 @@ private fun KeyDhanApp(
                                 Text(lead.mobile)
                                 OutlinedTextField(editCustomerId, { editCustomerId = it }, label = { Text("Customer ID (optional)") })
                                 OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2)
+                                OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") })
+                                OutlinedTextField(editOwner, { editOwner = it }, label = { Text("Lead Owner / Employee ID") })
+                                OutlinedTextField(editPriority, { editPriority = it }, label = { Text("Priority (Hot / Warm / Cold)") })
+                                OutlinedTextField(editLoanAmount, { editLoanAmount = it }, label = { Text("Loan Amount (₹)") })
+                                OutlinedTextField(editBusinessType, { editBusinessType = it }, label = { Text("Business Type") })
+                                OutlinedTextField(editBusinessVintage, { editBusinessVintage = it }, label = { Text("Business Vintage (months)") })
+                                OutlinedTextField(editCity, { editCity = it }, label = { Text("City") })
+                                OutlinedTextField(editState, { editState = it }, label = { Text("State") })
+                                OutlinedTextField(editPinCode, { editPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") })
                                 OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
                                 OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
                                 OutlinedButton(onClick = { showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE" else "CHANGE FOLLOW-UP DATE") }
@@ -645,7 +663,16 @@ private fun KeyDhanApp(
                         },
                         confirmButton = {
                             TextButton(onClick = {
-                                onUpdateLead(lead.copy(status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(), followUpAt = editFollowUpAt, customerId = editCustomerId.trim(), address = editAddress.trim()))
+                                onUpdateLead(lead.copy(
+                                    status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
+                                    followUpAt = editFollowUpAt, customerId = editCustomerId.trim(), address = editAddress.trim(),
+                                    source = editSource.trim(), ownerId = editOwner.trim(),
+                                    priority = editPriority.trim().ifBlank { "Warm" },
+                                    loanAmount = editLoanAmount.replace(",", "").toDoubleOrNull() ?: 0.0,
+                                    businessType = editBusinessType.trim(),
+                                    businessVintageMonths = editBusinessVintage.toIntOrNull() ?: 0,
+                                    city = editCity.trim(), state = editState.trim(), pinCode = editPinCode.trim()
+                                ))
                                 editingLead = null
                             }) { Text("SAVE UPDATE") }
                         },
