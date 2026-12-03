@@ -1075,8 +1075,8 @@ private fun KeyDhanApp(
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                             Text(amountLabel, style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978), maxLines = 1)
                                             Text(lead.product, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFFC5D0E2), maxLines = 1, modifier = Modifier.weight(1f))
-                                            androidx.compose.material3.Surface(onClick = { onDial(lead) }, modifier = Modifier.size(25.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF243D60), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x667FA6D8))) {
-                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("☎", style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color(0xFFE4C56A)) }
+                                            androidx.compose.material3.Surface(onClick = { onDial(lead) }, modifier = Modifier.size(25.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x99E4C56A))) {
+                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) { androidx.compose.material3.Icon(Icons.Default.Call, contentDescription = "Call", tint = androidx.compose.ui.graphics.Color(0xFF172746), modifier = Modifier.size(15.dp)) }
                                             }
                                             androidx.compose.material3.Surface(onClick = {
                                                 if (cleanMobile.isNotBlank()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))) }
