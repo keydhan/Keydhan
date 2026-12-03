@@ -229,7 +229,7 @@ class MainActivity : ComponentActivity() {
                 }
             )
             } else {
-                KeyDhanPinLock { appUnlocked = true }
+                KeyDhanSystemLock { appUnlocked = true }
             }
         }
     }
