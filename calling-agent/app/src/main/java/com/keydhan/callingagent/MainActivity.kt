@@ -1046,105 +1046,68 @@ private fun KeyDhanApp(
                                 val cleanMobile = lead.mobile.filter { it.isDigit() }.takeLast(10)
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
-                                    border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                                    border = androidx.compose.foundation.BorderStroke(0.8.dp, androidx.compose.ui.graphics.Color(0x667FA6D8)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF172746))
                                 ) {
-                                    Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        // Name + priority
+                                    Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f))
+                                            Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFFF5F7FC))
                                             Text("● ${lead.priority.uppercase()}", style = MaterialTheme.typography.labelSmall, color = when (lead.priority.lowercase()) {
-                                                "hot" -> androidx.compose.ui.graphics.Color(0xFFFF8A80)
-                                                "cold" -> androidx.compose.ui.graphics.Color(0xFF90CAF9)
-                                                else -> MaterialTheme.colorScheme.primary
+                                                "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
+                                                "cold" -> androidx.compose.ui.graphics.Color(0xFF82C7FF)
+                                                else -> androidx.compose.ui.graphics.Color(0xFFE4C56A)
                                             })
                                         }
-                                        // Loan amount + product + lead status
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Text("₹${"%,.0f".format(lead.loanAmount)}  •  ${lead.product}", style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                            Text("₹${"%,.0f".format(lead.loanAmount)}  •  ${lead.product}", style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFFC5D0E2))
+                                            Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                         }
-                                        // Number followed by Call, WhatsApp and Location icon buttons
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                                Text("☎", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Spacer(Modifier.width(4.dp))
-                                                Text(lead.mobile, style = MaterialTheme.typography.bodySmall, maxLines = 1)
-                                            }
-                                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                                IconButton(onClick = { onDial(lead) }, modifier = Modifier.size(29.dp)) {
-                                                    Text("☎", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Text(lead.mobile, style = MaterialTheme.typography.bodySmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
+                                            Spacer(Modifier.width(10.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                                androidx.compose.material3.Surface(onClick = { onDial(lead) }, modifier = Modifier.size(31.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF243D60), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x667FA6D8))) {
+                                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("☎", style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A)) }
                                                 }
-                                                IconButton(
-                                                    onClick = {
-                                                        if (cleanMobile.isNotBlank()) {
-                                                            val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))
-                                                            runCatching { context.startActivity(waIntent) }
-                                                        }
-                                                    },
-                                                    modifier = Modifier.size(29.dp)
-                                                ) {
-                                                    Text("WA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                                androidx.compose.material3.Surface(onClick = {
+                                                    if (cleanMobile.isNotBlank()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))) }
+                                                }, modifier = Modifier.size(31.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF173F3A), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x6674C7A5))) {
+                                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("WA", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFF8BE0B7)) }
                                                 }
-                                                IconButton(
-                                                    onClick = {
-                                                        if (hasSavedGps) {
-                                                            val navigation = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$savedLat,$savedLng"))
-                                                            val fallback = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$savedLat,$savedLng?q=$savedLat,$savedLng(${Uri.encode(lead.customerName)})"))
-                                                            runCatching {
-                                                                if (navigation.resolveActivity(context.packageManager) != null) context.startActivity(navigation)
-                                                                else context.startActivity(fallback)
-                                                            }
-                                                        } else if (mapQuery.isNotBlank()) {
-                                                            val mapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(mapQuery)}"))
-                                                            runCatching { context.startActivity(mapIntent) }
-                                                        }
-                                                    },
-                                                    enabled = hasSavedGps || mapQuery.isNotBlank(),
-                                                    modifier = Modifier.size(29.dp)
-                                                ) {
-                                                    Text("⌖", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                                                androidx.compose.material3.Surface(onClick = {
+                                                    if (hasSavedGps) {
+                                                        val navigation = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$savedLat,$savedLng"))
+                                                        val fallback = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$savedLat,$savedLng?q=$savedLat,$savedLng(${Uri.encode(lead.customerName)})"))
+                                                        runCatching { if (navigation.resolveActivity(context.packageManager) != null) context.startActivity(navigation) else context.startActivity(fallback) }
+                                                    } else if (mapQuery.isNotBlank()) {
+                                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(mapQuery)}"))) }
+                                                    }
+                                                }, enabled = hasSavedGps || mapQuery.isNotBlank(), modifier = Modifier.size(31.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF243D60), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x667FA6D8))) {
+                                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("📍", style = MaterialTheme.typography.labelMedium) }
                                                 }
-                                                IconButton(
-                                                    onClick = { gpsLeadToConfirm = lead },
-                                                    modifier = Modifier.size(29.dp)
-                                                ) {
-                                                    Text("◎", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                                                androidx.compose.material3.Surface(onClick = { gpsLeadToConfirm = lead }, modifier = Modifier.size(31.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF40391F), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x99E4C56A))) {
+                                                    Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("GPS", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978)) }
                                                 }
                                             }
                                         }
-                                        // Follow-up + update + view
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                            Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                                TextButton(
-                                                    onClick = {
-                                                        editRemarks = lead.remarks
-                                                        editStatus = lead.status
-                                                        editFollowUpAt = lead.followUpAt
-                                                        editCustomerId = lead.customerId
-                                                        editAddress = lead.address
-                                                        editSource = lead.source
-                                                        editOwner = lead.ownerId
-                                                        editPriority = lead.priority
-                                                        editLoanAmount = lead.loanAmount.toString()
-                                                        editBusinessType = lead.businessType
-                                                        editBusinessVintage = lead.businessVintageMonths.toString()
-                                                        editCity = lead.city
-                                                        editState = lead.state
-                                                        editPinCode = lead.pinCode
-                                                        editingLead = lead
-                                                    },
-                                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
-                                                    modifier = Modifier.height(27.dp)
-                                                ) { Text("UPDATE", style = MaterialTheme.typography.labelSmall) }
-                                                TextButton(
-                                                    onClick = { viewingLead = lead },
-                                                    contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
-                                                    modifier = Modifier.height(27.dp)
-                                                ) { Text("VIEW", style = MaterialTheme.typography.labelSmall) }
+                                            Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) androidx.compose.ui.graphics.Color(0xFFE4C56A) else androidx.compose.ui.graphics.Color(0xFFAAB8CC))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                                TextButton(onClick = {
+                                                    editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
+                                                    editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
+                                                    editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
+                                                    editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
+                                                    editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
+                                                    editingLead = lead
+                                                }, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
+                                                    Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                                }
+                                                TextButton(onClick = { viewingLead = lead }, contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
+                                                    Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                                }
                                             }
                                         }
                                     }
