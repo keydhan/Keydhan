@@ -189,7 +189,8 @@ class MainActivity : ComponentActivity() {
                         runCatching {
                             withContext(Dispatchers.IO) {
                                 val output = contentResolver.openOutputStream(uri) ?: error("Could not create backup file")
-                                val snapshot = CrmBackup(database.leads().getAll(), database.calls().getAll(), database.knowledge().getAll())
+                                val teamJson = getSharedPreferences("keydhan_team", android.content.Context.MODE_PRIVATE).getString("members", "[]") ?: "[]"
+                                val snapshot = CrmBackup(database.leads().getAll(), database.calls().getAll(), database.knowledge().getAll(), teamJson)
                                 output.use { BackupExcel.export(snapshot, it) }
                                 "Backup saved: ${snapshot.leads.size} leads, ${snapshot.calls.size} call records, ${snapshot.knowledge.size} knowledge entries."
                             }
@@ -206,7 +207,8 @@ class MainActivity : ComponentActivity() {
                                 snapshot.leads.forEach { database.leads().upsert(it) }
                                 snapshot.calls.forEach { database.calls().append(it) }
                                 snapshot.knowledge.forEach { database.knowledge().save(it) }
-                                "Restore merged: ${snapshot.leads.size} leads, ${snapshot.calls.size} calls, ${snapshot.knowledge.size} knowledge entries. Existing records not in backup were kept."
+                                getSharedPreferences("keydhan_team", android.content.Context.MODE_PRIVATE).edit().putString("members", snapshot.teamJson).apply()
+                                "Restore merged: ${snapshot.leads.size} leads, ${snapshot.calls.size} calls, ${snapshot.knowledge.size} knowledge entries, team targets restored. Existing records not in backup were kept."
                             }
                         }.onSuccess { backupMessage = it }.onFailure { backupMessage = "Restore failed: ${it.message}" }
                     }
