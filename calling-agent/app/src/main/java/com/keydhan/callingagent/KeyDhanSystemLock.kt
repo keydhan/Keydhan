@@ -31,7 +31,7 @@ fun KeyDhanSystemLock(onUnlocked: () -> Unit) {
     val authenticators = BiometricManager.Authenticators.BIOMETRIC_WEAK or
         BiometricManager.Authenticators.DEVICE_CREDENTIAL
     val manager = remember(context) { BiometricManager.from(context) }
-    val executor = remember(context) { context.mainExecutor }
+    val executor = remember(activity) { Executor { command -> activity?.runOnUiThread(command) } }
     val prompt = remember(activity, executor) {
         activity?.let {
             BiometricPrompt(it, executor, object : BiometricPrompt.AuthenticationCallback() {
