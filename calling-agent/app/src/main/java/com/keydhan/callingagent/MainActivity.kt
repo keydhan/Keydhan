@@ -1105,7 +1105,7 @@ private fun KeyDhanApp(
                                                 editingLead = lead
                                                 showFollowUpPicker = true
                                             }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                                                Text("FOLLOW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                                Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                             }
                                             TextButton(onClick = {
                                                 editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
