@@ -17,6 +17,13 @@ fun AICallingScreen(eligibleLeadCount: Int) {
     var disclosure by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("KEYDHAN AI VOICE CALLING", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("CUSTOMER DATA & AI CALL PRIVACY", style = MaterialTheme.typography.titleMedium)
+                Text("CRM customer records are stored locally on this device. Automatic KeyDhan server sync is not configured.")
+                Text("When AI calling is enabled, the selected AI voice and telephony providers will receive the phone number and call data needed to place and handle the call. Share only the minimum necessary information and use opted-in leads.")
+            }
+        }
         Text("AI पहले परिचय देगा, फिर ग्राहक के जवाब सुनकर बातचीत आगे बढ़ाएगा।")
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
