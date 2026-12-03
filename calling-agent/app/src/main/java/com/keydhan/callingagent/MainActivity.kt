@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -323,6 +325,10 @@ private fun KeyDhanApp(
             drawerState = drawerState,
             drawerContent = {
                 ModalDrawerSheet {
+                    Column(
+                        Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                     Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("KeyDhan™", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                         Text("CALLING AGENT", style = MaterialTheme.typography.labelMedium)
@@ -343,6 +349,7 @@ private fun KeyDhanApp(
                     }
                     Spacer(Modifier.height(16.dp))
                     Text("KEYDHAN • GOLD & NAVY", modifier = Modifier.padding(20.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                    }
                 }
             }
         ) {
@@ -355,7 +362,7 @@ private fun KeyDhanApp(
             )
         }) { pad ->
             Column(
-                Modifier.fillMaxSize().padding(pad).padding(16.dp),
+                Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
 
@@ -383,7 +390,7 @@ private fun KeyDhanApp(
                         }, enabled = teamName.isNotBlank()) { Text("SAVE TEAM MEMBER / TARGET") }
                         val members = remember(teamJson) { runCatching { org.json.JSONArray(teamJson) }.getOrElse { org.json.JSONArray() } }
                         Text("TEAM SCORECARD", style = MaterialTheme.typography.titleMedium)
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items((0 until members.length()).mapNotNull { members.optJSONObject(it) }) { member ->
                                 val name = member.optString("name")
                                 val owned = leads.filter { it.ownerId.equals(name, true) }
