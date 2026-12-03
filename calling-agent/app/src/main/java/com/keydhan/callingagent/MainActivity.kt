@@ -519,7 +519,7 @@ private fun KeyDhanApp(
                         val stages = listOf("New Lead", "Attempted", "Connected", "Interested", "Documents Pending", "Login/Attempt", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Rejected", "Not Interested")
                         Text("Loan Pipeline", style = MaterialTheme.typography.headlineSmall)
                         Text("Track every loan case from enquiry to disbursement. Changes are saved on this device.")
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(stages) { stage ->
                                 val stageLeads = leads.filter { it.status.equals(stage, true) }
                                 Card(Modifier.fillMaxWidth()) {
@@ -797,7 +797,7 @@ private fun KeyDhanApp(
                             }
                         }
                         if (followUpLeads.isEmpty()) Text("No follow-ups scheduled. Open a Lead and use UPDATE to set a follow-up date.")
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(followUpLeads, key = { it.leadId }) { lead ->
                                 val due = lead.followUpAt ?: 0L
                                 Card(Modifier.fillMaxWidth()) {
@@ -827,7 +827,7 @@ private fun KeyDhanApp(
                         Text("Offline keyword suggestions only. Confirm or correct each result; ambiguous notes are flagged.")
                         val reviewItems = calls.map { call -> call to RemarksClassifier.classify(listOf(call.outcome, call.customerResponse, call.summary).filter { it.isNotBlank() }.joinToString(" ")) }
                         Text("Needs review: ${reviewItems.count { it.second.needsReview }} • Classified: ${reviewItems.count { !it.second.needsReview }}")
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(reviewItems, key = { it.first.callId }) { (call, assessment) ->
                                 val lead = leads.firstOrNull { it.leadId == call.leadId }
                                 Card(Modifier.fillMaxWidth()) {
@@ -846,7 +846,7 @@ private fun KeyDhanApp(
                     "Call Log" -> {
                         Text("Call History & Outcomes", style = MaterialTheme.typography.titleLarge)
                         Text("Total dialer entries: ${calls.size}")
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(calls, key = { it.callId }) { call ->
                                 val lead = leads.firstOrNull { it.leadId == call.leadId }
                                 Card(Modifier.fillMaxWidth()) {
@@ -886,7 +886,7 @@ private fun KeyDhanApp(
                             (query.isBlank() || listOf(lead.customerName, lead.mobile, lead.product, lead.city, lead.state, lead.pinCode, lead.status).any { it.contains(query, true) })
                         }
                         Text("Showing ${visibleLeads.size} of ${leads.size} leads")
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(
                                 visibleLeads,
                                 key = { it.leadId }
