@@ -27,7 +27,7 @@ object ExcelCrm {
                     .filter { it.isDigit() }
                 if (mobile.isBlank()) return@mapNotNull null
                 val id = cell(row, "lead_id", "lead id", "id").ifBlank { mobile }
-                val known = setOf("lead_id", "id", "customer_name", "name", "mobile", "phone", "mobile_number", "phone_number", "customer_id", "cust_id", "cif", "address", "customer_address", "product", "loan_product", "loan_/_product", "status", "remarks", "remark", "follow_up", "follow_up_date", "followup_date")
+                val known = setOf("lead_id", "id", "customer_name", "name", "mobile", "phone", "mobile_number", "phone_number", "customer_id", "cust_id", "cif", "address", "customer_address", "product", "loan_product", "loan_/_product", "status", "remarks", "remark", "follow_up", "follow_up_date", "followup_date", "source", "lead_source", "owner", "owner_id", "priority", "loan_amount", "business_type", "business_vintage_months", "business_vintage", "city", "state", "pin_code", "pincode", "created_at")
                 val extras = JSONObject()
                 headerNames.forEach { (columnIndex, originalHeader) ->
                     val key = normalize(originalHeader)
@@ -46,7 +46,17 @@ object ExcelCrm {
                     product = cell(row, "product", "loan_product", "loan / product"),
                     status = cell(row, "status").ifBlank { "New" },
                     remarks = cell(row, "remarks", "remark"),
-                    followUpAt = cell(row, "follow_up", "follow up").toLongOrNull()
+                    source = cell(row, "source", "lead_source"),
+                    ownerId = cell(row, "owner", "owner_id"),
+                    priority = cell(row, "priority").ifBlank { "Warm" },
+                    loanAmount = cell(row, "loan_amount", "loan amount").replace(",", "").toDoubleOrNull() ?: 0.0,
+                    businessType = cell(row, "business_type", "business type"),
+                    businessVintageMonths = cell(row, "business_vintage_months", "business_vintage").toIntOrNull() ?: 0,
+                    city = cell(row, "city"),
+                    state = cell(row, "state"),
+                    pinCode = cell(row, "pin_code", "pincode", "pin code"),
+                    createdAt = cell(row, "created_at").toLongOrNull() ?: System.currentTimeMillis(),
+                    followUpAt = cell(row, "follow_up", "follow_up_date", "followup_date").toLongOrNull()
                 )
             }
         }
@@ -60,7 +70,7 @@ object ExcelCrm {
             val customHeaders = leads.flatMap { lead ->
                 runCatching { JSONObject(lead.customFields).keys().asSequence().toList() }.getOrDefault(emptyList())
             }.distinct()
-            val headers = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Follow_Up") + customHeaders
+            val headers = listOf("Lead_ID", "Customer_ID", "Customer_Name", "Mobile", "Address", "Product", "Status", "Remarks", "Source", "Owner_ID", "Priority", "Loan_Amount", "Business_Type", "Business_Vintage_Months", "City", "State", "PIN_Code", "Created_At", "Follow_Up") + customHeaders
             sheet.createRow(0).also { row ->
                 headers.forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
             }
@@ -68,7 +78,7 @@ object ExcelCrm {
                 sheet.createRow(index + 1).also { row ->
                     (listOf(
                         lead.leadId, lead.customerId, lead.customerName, lead.mobile, lead.address, lead.product,
-                        lead.status, lead.remarks, lead.followUpAt?.toString().orEmpty()
+                        lead.status, lead.remarks, lead.source, lead.ownerId, lead.priority, lead.loanAmount.toString(), lead.businessType, lead.businessVintageMonths.toString(), lead.city, lead.state, lead.pinCode, lead.createdAt.toString(), lead.followUpAt?.toString().orEmpty()
                     ) + customHeaders.map { key -> runCatching { JSONObject(lead.customFields).optString(key) }.getOrDefault("") })
                         .forEachIndexed { i, value -> row.createCell(i).setCellValue(value) }
                 }
