@@ -1132,8 +1132,11 @@ private fun KeyDhanApp(
                                                     }
                                                 }
                                             }
-                                            androidx.compose.material3.Surface(onClick = { gpsLeadToConfirm = lead }, modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF40391F), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x99E4C56A))) {
-                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("GPS", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978)) }
+                                            Box(
+                                                modifier = Modifier.size(29.dp).clickable { gpsLeadToConfirm = lead },
+                                                contentAlignment = androidx.compose.ui.Alignment.Center
+                                            ) {
+                                                Icon(Icons.Default.GpsFixed, contentDescription = "Capture GPS location", tint = androidx.compose.ui.graphics.Color(0xFF4285F4), modifier = Modifier.size(23.dp))
                                             }
                                             Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
                                         }
