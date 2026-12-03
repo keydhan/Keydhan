@@ -301,46 +301,85 @@ private fun KeyDhanApp(
     var gpsMessageVisible by remember { mutableStateOf(false) }
     fun fetchGpsForLead(lead: LeadEntity) {
         val manager = context.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
-        val provider = when {
-            manager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) -> android.location.LocationManager.GPS_PROVIDER
-            manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) -> android.location.LocationManager.NETWORK_PROVIDER
-            else -> null
-        }
-        if (provider == null) {
-            gpsMessage = "Please turn on Location/GPS and try again."
+        val providers = listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER)
+            .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+        if (providers.isEmpty()) {
+            gpsMessage = "Please turn on Location/GPS in phone settings and try again."
             gpsMessageVisible = true
             return
         }
-        fun saveLocation(location: android.location.Location?) {
+        val fineGranted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarseGranted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!fineGranted && !coarseGranted) {
+            gpsMessage = "Location permission is required to capture GPS."
+            gpsMessageVisible = true
+            return
+        }
+        gpsMessage = "Fetching current GPS location… Please wait."
+        gpsMessageVisible = true
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        val listeners = mutableListOf<android.location.LocationListener>()
+        var finished = false
+        var bestLocation: android.location.Location? = null
+        fun finish(location: android.location.Location?) {
+            if (finished) return
+            finished = true
+            listeners.forEach { listener -> runCatching { manager.removeUpdates(listener) } }
+            handler.removeCallbacksAndMessages(null)
             if (location == null) {
-                gpsMessage = "Current location not available. Please move outdoors and try again."
+                gpsMessage = "GPS fix not received yet. Keep Location and Google Location Accuracy on, move near a window or outdoors, then tap Fetch GPS again."
             } else {
                 val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
                 fields.put("customerLatitude", location.latitude)
                 fields.put("customerLongitude", location.longitude)
+                fields.put("customerLocationAccuracyMeters", location.accuracy.toDouble())
                 fields.put("customerLocationCapturedAt", System.currentTimeMillis())
                 onUpdateLead(lead.copy(customFields = fields.toString()))
-                gpsMessage = "Customer GPS saved: %.6f, %.6f".format(location.latitude, location.longitude)
+                gpsMessage = "Customer GPS saved successfully.\nLatitude: %.6f\nLongitude: %.6f\nAccuracy: about %.0f metres".format(location.latitude, location.longitude, location.accuracy)
             }
             gpsMessageVisible = true
         }
         try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                manager.getCurrentLocation(provider, null, context.mainExecutor) { location -> saveLocation(location) }
-            } else {
-                @Suppress("DEPRECATION")
-                manager.requestSingleUpdate(provider, object : android.location.LocationListener {
-                    override fun onLocationChanged(location: android.location.Location) = saveLocation(location)
+            // Prefer a fresh cached fix when available; otherwise actively request new fixes
+            // from both GPS and network providers instead of relying on a single one-shot callback.
+            providers.forEach { provider ->
+                val cached = runCatching { manager.getLastKnownLocation(provider) }.getOrNull()
+                if (cached != null) {
+                    val age = (System.currentTimeMillis() - cached.time).coerceAtLeast(0L)
+                    if (age <= 60_000L && (bestLocation == null || cached.accuracy < bestLocation!!.accuracy)) bestLocation = cached
+                }
+            }
+            if (bestLocation != null) {
+                finish(bestLocation)
+                return
+            }
+            providers.forEach { provider ->
+                val listener = object : android.location.LocationListener {
+                    override fun onLocationChanged(location: android.location.Location) {
+                        if (finished) return
+                        val currentBest = bestLocation
+                        if (currentBest == null || location.accuracy < currentBest.accuracy || location.time > currentBest.time) {
+                            bestLocation = location
+                        }
+                        // A reasonably accurate fix can be saved immediately.
+                        if (location.accuracy <= 100f) finish(location)
+                    }
                     @Deprecated("Deprecated in Android")
                     override fun onStatusChanged(providerName: String?, status: Int, extras: android.os.Bundle?) {}
                     override fun onProviderEnabled(providerName: String) {}
                     override fun onProviderDisabled(providerName: String) {}
-                }, android.os.Looper.getMainLooper())
+                }
+                listeners.add(listener)
+                @Suppress("MissingPermission")
+                manager.requestLocationUpdates(provider, 1000L, 0f, listener, android.os.Looper.getMainLooper())
             }
+            handler.postDelayed({ finish(bestLocation) }, 25_000L)
         } catch (_: SecurityException) {
-            gpsMessage = "Location permission is required to capture GPS."
+            finish(null)
+            gpsMessage = "Location permission is required. Allow precise location for KeyDhan and try again."
             gpsMessageVisible = true
         } catch (e: Exception) {
+            finish(null)
             gpsMessage = "Could not fetch GPS: ${e.message ?: "Unknown error"}"
             gpsMessageVisible = true
         }
