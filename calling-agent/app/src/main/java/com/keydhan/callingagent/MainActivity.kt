@@ -277,6 +277,7 @@ private fun KeyDhanApp(
     var leadPinCode by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
+    var viewingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editRemarks by remember { mutableStateOf("") }
     var editCustomerId by remember { mutableStateOf("") }
     var editAddress by remember { mutableStateOf("") }
@@ -932,21 +933,34 @@ private fun KeyDhanApp(
                                 visibleLeads,
                                 key = { it.leadId }
                             ) { lead ->
-                                Card(Modifier.fillMaxWidth()) {
-                                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text(lead.customerName, style = MaterialTheme.typography.titleMedium)
-                                        Text("${lead.mobile} • ${lead.product}")
-                                        if (lead.customerId.isNotBlank()) Text("Customer ID: ${lead.customerId}")
-                                        if (lead.address.isNotBlank()) Text("Address: ${lead.address}")
-                                        runCatching { JSONObject(lead.customFields) }.getOrNull()?.let { fields ->
-                                            fields.keys().forEach { fieldName -> Text("$fieldName: ${fields.optString(fieldName)}") }
+                                val latestCall = calls.filter { it.leadId == lead.leadId }.maxByOrNull { it.callAt }
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                                ) {
+                                    Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(lead.customerName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                                            Text(lead.priority.uppercase(), style = MaterialTheme.typography.labelSmall, color = when (lead.priority.lowercase()) {
+                                                "hot" -> androidx.compose.ui.graphics.Color(0xFFFF8A80)
+                                                "cold" -> androidx.compose.ui.graphics.Color(0xFF90CAF9)
+                                                else -> MaterialTheme.colorScheme.primary
+                                            })
                                         }
-                                        Text("Status: ${lead.status}")
-                                        if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
-                                        lead.followUpAt?.let { Text("Follow-up: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))}") }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            Button(onClick = { onDial(lead) }) { Text("CALL") }
-                                            OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt }) { Text("UPDATE") }
+                                        Text("${lead.product} • ₹${"%,.0f".format(lead.loanAmount)}", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(lead.mobile, style = MaterialTheme.typography.bodySmall)
+                                            Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                        }
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            val secondary = lead.followUpAt?.let { "Next: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it))}" }
+                                                ?: latestCall?.let { "Last: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it.callAt))}" }
+                                                ?: "No follow-up"
+                                            Text(secondary, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                Button(onClick = { onDial(lead) }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) { Text("CALL") }
+                                                OutlinedButton(onClick = { viewingLead = lead }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) { Text("VIEW") }
+                                            }
                                         }
                                     }
                                 }
@@ -988,6 +1002,77 @@ private fun KeyDhanApp(
                             dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
                         ) { DatePicker(state = pickerState) }
                     }
+                }
+                viewingLead?.let { lead ->
+                    val leadCalls = calls.filter { it.leadId == lead.leadId }.sortedByDescending { it.callAt }
+                    AlertDialog(
+                        onDismissRequest = { viewingLead = null },
+                        title = { Text("Customer Profile") },
+                        text = {
+                            Column(
+                                Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(lead.customerName, style = MaterialTheme.typography.titleLarge)
+                                Text("Lead ID: ${lead.leadId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                HorizontalDivider()
+                                Text("CUSTOMER INFORMATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text("Mobile: ${lead.mobile}")
+                                Text("Customer ID: ${lead.customerId.ifBlank { "—" }}")
+                                Text("Address: ${lead.address.ifBlank { "—" }}")
+                                Text("City / State / PIN: ${listOf(lead.city, lead.state, lead.pinCode).filter { it.isNotBlank() }.joinToString(", ").ifBlank { "—" }}")
+                                Text("Lead Source: ${lead.source.ifBlank { "—" }}")
+                                Text("Lead Owner: ${lead.ownerId.ifBlank { "—" }}")
+                                HorizontalDivider()
+                                Text("LOAN INFORMATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text("Product: ${lead.product}")
+                                Text("Requested Amount: ₹${"%,.0f".format(lead.loanAmount)}")
+                                Text("Business Type: ${lead.businessType.ifBlank { "—" }}")
+                                Text("Business Vintage: ${if (lead.businessVintageMonths > 0) "${lead.businessVintageMonths} months" else "—"}")
+                                Text("Priority: ${lead.priority} • Status: ${lead.status}")
+                                runCatching { JSONObject(lead.customFields) }.getOrNull()?.let { fields ->
+                                    if (fields.length() > 0) {
+                                        Text("ADDITIONAL DETAILS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                        fields.keys().forEach { key -> Text("$key: ${fields.optString(key)}") }
+                                    }
+                                }
+                                HorizontalDivider()
+                                Text("FOLLOW-UP & REMARKS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text("Next Follow-up: ${lead.followUpAt?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it)) } ?: "Not scheduled"}")
+                                Text("Latest Remarks: ${lead.remarks.ifBlank { "No remarks yet" }}")
+                                HorizontalDivider()
+                                Text("CALL ACTIVITY • ${leadCalls.size} RECORDS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                if (leadCalls.isEmpty()) Text("No call activity recorded yet.")
+                                leadCalls.forEach { call ->
+                                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(call.callAt)), style = MaterialTheme.typography.labelSmall)
+                                            Text("Outcome: ${call.outcome.ifBlank { "Not updated" }}", style = MaterialTheme.typography.bodyMedium)
+                                            if (call.customerResponse.isNotBlank()) Text("Response: ${call.customerResponse}")
+                                            if (call.summary.isNotBlank()) Text("Remarks: ${call.summary}")
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewingLead = null
+                                editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
+                                editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
+                                editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
+                                editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
+                                editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
+                                editingLead = lead
+                            }) { Text("EDIT LEAD") }
+                        },
+                        dismissButton = {
+                            Row {
+                                TextButton(onClick = { onDial(lead) }) { Text("CALL") }
+                                TextButton(onClick = { viewingLead = null }) { Text("CLOSE") }
+                            }
+                        }
+                    )
                 }
                 editingCall?.let { call ->
                     AlertDialog(
