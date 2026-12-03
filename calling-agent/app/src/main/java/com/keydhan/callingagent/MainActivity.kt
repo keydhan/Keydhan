@@ -45,18 +45,13 @@ class MainActivity : ComponentActivity() {
                 backupMessage = backupMessage,
                 importMessage = importMessage,
                 exportMessage = exportMessage,
-                onSaveLead = { name, number, product ->
+                onSaveLead = { lead ->
                     lifecycleScope.launch {
-                        val normalizedMobile = number.filter { it.isDigit() }
-                        database.leads().upsert(
-                            LeadEntity(
-                                leadId = UUID.randomUUID().toString(),
-                                customerName = name.trim(),
-                                mobile = normalizedMobile,
-                                product = product.trim(),
-                                status = "New"
-                            )
-                        )
+                        val normalizedMobile = lead.mobile.filter { it.isDigit() }.takeLast(10)
+                        val duplicate = database.leads().getAll().firstOrNull {
+                            it.mobile.filter { ch -> ch.isDigit() }.takeLast(10) == normalizedMobile
+                        }
+                        if (duplicate == null) database.leads().upsert(lead.copy(mobile = lead.mobile.filter { it.isDigit() }))
                     }
                 },
                 onImportExcel = { uri ->
@@ -164,7 +159,7 @@ private fun KeyDhanApp(
     backupMessage: String,
     importMessage: String,
     exportMessage: String,
-    onSaveLead: (String, String, String) -> Unit,
+    onSaveLead: (LeadEntity) -> Unit,
     onImportExcel: (Uri) -> Unit,
     onExportExcel: (Uri, List<LeadEntity>) -> Unit,
     onUpdateLead: (LeadEntity) -> Unit,
@@ -182,6 +177,14 @@ private fun KeyDhanApp(
     var mobile by remember { mutableStateOf("") }
     var customer by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("Personal Loan") }
+    var leadSource by remember { mutableStateOf("Direct") }
+    var leadPriority by remember { mutableStateOf("Warm") }
+    var loanAmountText by remember { mutableStateOf("") }
+    var businessType by remember { mutableStateOf("") }
+    var businessVintage by remember { mutableStateOf("") }
+    var leadCity by remember { mutableStateOf("") }
+    var leadState by remember { mutableStateOf("") }
+    var leadPinCode by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editRemarks by remember { mutableStateOf("") }
@@ -389,20 +392,41 @@ private fun KeyDhanApp(
                     "Add Lead" -> {
                         Text("🔒 Customer details are saved in this app's local database on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
 
-                        OutlinedTextField(customer, { customer = it }, label = { Text("Customer name") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(mobile, { mobile = it }, label = { Text("Mobile number") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(customer, { customer = it }, label = { Text("Customer name *") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(mobile, { mobile = it.filter { ch -> ch.isDigit() || ch == '+' }.take(15) }, label = { Text("Mobile number *") }, modifier = Modifier.fillMaxWidth())
+                        val mobileKey = mobile.filter { it.isDigit() }.takeLast(10)
+                        val duplicateLead = leads.firstOrNull { mobileKey.length == 10 && it.mobile.filter { ch -> ch.isDigit() }.takeLast(10) == mobileKey }
+                        if (duplicateLead != null) {
+                            Text("Duplicate mobile: already saved for ${duplicateLead.customerName}. Open existing lead.", color = MaterialTheme.colorScheme.error)
+                            OutlinedButton(onClick = { editingLead = duplicateLead; editRemarks = duplicateLead.remarks; editStatus = duplicateLead.status; editFollowUpAt = duplicateLead.followUpAt; editCustomerId = duplicateLead.customerId; editAddress = duplicateLead.address; selected = "My CRM" }, modifier = Modifier.fillMaxWidth()) { Text("OPEN EXISTING LEAD") }
+                        }
                         OutlinedTextField(product, { product = it }, label = { Text("Loan / Product") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(leadSource, { leadSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(leadPriority, { leadPriority = it }, label = { Text("Priority (Hot / Warm / Cold)") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(loanAmountText, { loanAmountText = it }, label = { Text("Loan Amount (₹)") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(businessType, { businessType = it }, label = { Text("Business Type") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(businessVintage, { businessVintage = it }, label = { Text("Business Vintage (months)") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(leadCity, { leadCity = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(leadState, { leadState = it }, label = { Text("State") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(leadPinCode, { leadPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") }, modifier = Modifier.fillMaxWidth())
                         Button(
                             onClick = {
                                 val cleanMobile = mobile.filter { it.isDigit() }
-                                if (customer.isNotBlank() && cleanMobile.length >= 10) {
-                                    onSaveLead(customer, cleanMobile, product)
-                                    customer = ""
-                                    mobile = ""
-                                    product = "Personal Loan"
-                                    selected = "My CRM"
+                                if (customer.isNotBlank() && cleanMobile.length >= 10 && duplicateLead == null) {
+                                    onSaveLead(LeadEntity(
+                                        leadId = UUID.randomUUID().toString(), customerName = customer.trim(),
+                                        mobile = cleanMobile, product = product.trim(), status = "New",
+                                        source = leadSource.trim(), priority = leadPriority.trim().ifBlank { "Warm" },
+                                        loanAmount = loanAmountText.replace(",", "").toDoubleOrNull() ?: 0.0,
+                                        businessType = businessType.trim(), businessVintageMonths = businessVintage.toIntOrNull() ?: 0,
+                                        city = leadCity.trim(), state = leadState.trim(), pinCode = leadPinCode.trim()
+                                    ))
+                                    customer = ""; mobile = ""; product = "Personal Loan"; leadSource = "Direct"
+                                    leadPriority = "Warm"; loanAmountText = ""; businessType = ""; businessVintage = ""
+                                    leadCity = ""; leadState = ""; leadPinCode = ""; selected = "My CRM"
                                 }
                             },
+                            enabled = customer.isNotBlank() && mobileKey.length == 10 && duplicateLead == null,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Save Lead") }
                     }
