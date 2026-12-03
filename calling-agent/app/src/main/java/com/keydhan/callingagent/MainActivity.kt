@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.keydhan.callingagent.data.AppDatabase
@@ -1005,74 +1006,112 @@ private fun KeyDhanApp(
                 }
                 viewingLead?.let { lead ->
                     val leadCalls = calls.filter { it.leadId == lead.leadId }.sortedByDescending { it.callAt }
-                    AlertDialog(
+                    Dialog(
                         onDismissRequest = { viewingLead = null },
-                        title = { Text("Customer Profile") },
-                        text = {
-                            Column(
-                                Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(lead.customerName, style = MaterialTheme.typography.titleLarge)
-                                Text("Lead ID: ${lead.leadId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                                HorizontalDivider()
-                                Text("CUSTOMER INFORMATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                Text("Mobile: ${lead.mobile}")
-                                Text("Customer ID: ${lead.customerId.ifBlank { "—" }}")
-                                Text("Address: ${lead.address.ifBlank { "—" }}")
-                                Text("City / State / PIN: ${listOf(lead.city, lead.state, lead.pinCode).filter { it.isNotBlank() }.joinToString(", ").ifBlank { "—" }}")
-                                Text("Lead Source: ${lead.source.ifBlank { "—" }}")
-                                Text("Lead Owner: ${lead.ownerId.ifBlank { "—" }}")
-                                HorizontalDivider()
-                                Text("LOAN INFORMATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                Text("Product: ${lead.product}")
-                                Text("Requested Amount: ₹${"%,.0f".format(lead.loanAmount)}")
-                                Text("Business Type: ${lead.businessType.ifBlank { "—" }}")
-                                Text("Business Vintage: ${if (lead.businessVintageMonths > 0) "${lead.businessVintageMonths} months" else "—"}")
-                                Text("Priority: ${lead.priority} • Status: ${lead.status}")
-                                runCatching { JSONObject(lead.customFields) }.getOrNull()?.let { fields ->
-                                    if (fields.length() > 0) {
-                                        Text("ADDITIONAL DETAILS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                        fields.keys().forEach { key -> Text("$key: ${fields.optString(key)}") }
+                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 680.dp),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 10.dp
+                        ) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Column(
+                                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(20.dp),
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Text("CUSTOMER PROFILE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text(lead.customerName, style = MaterialTheme.typography.headlineSmall)
+                                    Text("Lead ID • ${lead.leadId}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        AssistChip(onClick = {}, label = { Text(lead.priority.uppercase()) })
+                                        AssistChip(onClick = {}, label = { Text(lead.status.uppercase()) })
                                     }
                                 }
-                                HorizontalDivider()
-                                Text("FOLLOW-UP & REMARKS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                Text("Next Follow-up: ${lead.followUpAt?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it)) } ?: "Not scheduled"}")
-                                Text("Latest Remarks: ${lead.remarks.ifBlank { "No remarks yet" }}")
-                                HorizontalDivider()
-                                Text("CALL ACTIVITY • ${leadCalls.size} RECORDS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                if (leadCalls.isEmpty()) Text("No call activity recorded yet.")
-                                leadCalls.forEach { call ->
-                                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                            Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(call.callAt)), style = MaterialTheme.typography.labelSmall)
-                                            Text("Outcome: ${call.outcome.ifBlank { "Not updated" }}", style = MaterialTheme.typography.bodyMedium)
-                                            if (call.customerResponse.isNotBlank()) Text("Response: ${call.customerResponse}")
-                                            if (call.summary.isNotBlank()) Text("Remarks: ${call.summary}")
+                                Column(
+                                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Text("CUSTOMER INFORMATION", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    Card(Modifier.fillMaxWidth()) {
+                                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text("Mobile", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                            Text(lead.mobile, style = MaterialTheme.typography.titleMedium)
+                                            HorizontalDivider()
+                                            Text("Address: ${lead.address.ifBlank { "—" }}")
+                                            Text("City / State / PIN: ${listOf(lead.city, lead.state, lead.pinCode).filter { it.isNotBlank() }.joinToString(", ").ifBlank { "—" }}")
+                                            Text("Lead Source: ${lead.source.ifBlank { "—" }}")
+                                            Text("Lead Owner: ${lead.ownerId.ifBlank { "—" }}")
+                                        }
+                                    }
+                                    Text("LOAN INFORMATION", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    Card(Modifier.fillMaxWidth()) {
+                                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(lead.product, style = MaterialTheme.typography.titleMedium)
+                                            Text("Requested Amount", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                            Text("₹${"%,.0f".format(lead.loanAmount)}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                                            Text("Business Type: ${lead.businessType.ifBlank { "—" }}")
+                                            Text("Business Vintage: ${if (lead.businessVintageMonths > 0) "${lead.businessVintageMonths} months" else "—"}")
+                                        }
+                                    }
+                                    runCatching { JSONObject(lead.customFields) }.getOrNull()?.let { fields ->
+                                        if (fields.length() > 0) {
+                                            Text("ADDITIONAL DETAILS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                            Card(Modifier.fillMaxWidth()) {
+                                                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    fields.keys().forEach { key -> Text("$key: ${fields.optString(key)}") }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Text("FOLLOW-UP & REMARKS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    Card(Modifier.fillMaxWidth()) {
+                                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text("Next Follow-up", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                            Text(lead.followUpAt?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it)) } ?: "Not scheduled")
+                                            HorizontalDivider()
+                                            Text("Latest Remarks", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                            Text(lead.remarks.ifBlank { "No remarks yet" })
+                                        }
+                                    }
+                                    Text("CALL ACTIVITY • ${leadCalls.size} RECORDS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    if (leadCalls.isEmpty()) Text("No call activity recorded yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    leadCalls.forEach { call ->
+                                        Card(Modifier.fillMaxWidth()) {
+                                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(java.text.DateFormat.getDateTimeInstance().format(java.util.Date(call.callAt)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+                                                Text("Outcome: ${call.outcome.ifBlank { "Not updated" }}")
+                                                if (call.customerResponse.isNotBlank()) Text("Response: ${call.customerResponse}")
+                                                if (call.summary.isNotBlank()) Text("Remarks: ${call.summary}")
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                viewingLead = null
-                                editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
-                                editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
-                                editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
-                                editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
-                                editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
-                                editingLead = lead
-                            }) { Text("EDIT LEAD") }
-                        },
-                        dismissButton = {
-                            Row {
-                                TextButton(onClick = { onDial(lead) }) { Text("CALL") }
-                                TextButton(onClick = { viewingLead = null }) { Text("CLOSE") }
+                                HorizontalDivider()
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                ) {
+                                    TextButton(onClick = { onDial(lead) }, modifier = Modifier.weight(1f)) { Text("CALL") }
+                                    TextButton(onClick = { viewingLead = null }, modifier = Modifier.weight(1f)) { Text("CLOSE") }
+                                    Button(
+                                        onClick = {
+                                            viewingLead = null
+                                            editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
+                                            editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
+                                            editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
+                                            editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
+                                            editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
+                                            editingLead = lead
+                                        },
+                                        modifier = Modifier.weight(1.35f)
+                                    ) { Text("EDIT LEAD") }
+                                }
                             }
                         }
-                    )
+                    }
                 }
                 editingCall?.let { call ->
                     AlertDialog(
@@ -1090,50 +1129,75 @@ private fun KeyDhanApp(
                     )
                 }
                 editingLead?.let { lead ->
-                    AlertDialog(
+                    Dialog(
                         onDismissRequest = { editingLead = null },
-                        title = { Text("Update Lead") },
-                        text = {
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(lead.customerName)
-                                Text(lead.mobile)
-                                OutlinedTextField(editCustomerId, { editCustomerId = it }, label = { Text("Customer ID (optional)") })
-                                OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2)
-                                OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") })
-                                OutlinedTextField(editOwner, { editOwner = it }, label = { Text("Lead Owner / Employee ID") })
-                                OutlinedTextField(editPriority, { editPriority = it }, label = { Text("Priority (Hot / Warm / Cold)") })
-                                OutlinedTextField(editLoanAmount, { editLoanAmount = it }, label = { Text("Loan Amount (₹)") })
-                                OutlinedTextField(editBusinessType, { editBusinessType = it }, label = { Text("Business Type") })
-                                OutlinedTextField(editBusinessVintage, { editBusinessVintage = it }, label = { Text("Business Vintage (months)") })
-                                OutlinedTextField(editCity, { editCity = it }, label = { Text("City") })
-                                OutlinedTextField(editState, { editState = it }, label = { Text("State") })
-                                OutlinedTextField(editPinCode, { editPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") })
-                                OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") })
-                                OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3)
-                                OutlinedButton(onClick = { showFollowUpPicker = true }) { Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE & TIME" else "CHANGE FOLLOW-UP DATE & TIME") }
-                                if (editFollowUpAt != null) {
-                                    Text("Selected: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(editFollowUpAt!!))}")
-                                    TextButton(onClick = { editFollowUpAt = null }) { Text("CLEAR FOLLOW-UP") }
+                        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 680.dp),
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 10.dp
+                        ) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Column(
+                                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text("LEAD MANAGEMENT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                    Text("Update Lead", style = MaterialTheme.typography.headlineSmall)
+                                    Text("${lead.customerName} • ${lead.mobile}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Column(
+                                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editOwner, { editOwner = it }, label = { Text("Lead Owner / Employee ID") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editPriority, { editPriority = it }, label = { Text("Priority (Hot / Warm / Cold)") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editLoanAmount, { editLoanAmount = it }, label = { Text("Loan Amount (₹)") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editBusinessType, { editBusinessType = it }, label = { Text("Business Type") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editBusinessVintage, { editBusinessVintage = it }, label = { Text("Business Vintage (months)") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editCity, { editCity = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editState, { editState = it }, label = { Text("State") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editPinCode, { editPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status (New / Interested / Follow-up / Converted / Not Interested)") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editRemarks, { editRemarks = it }, label = { Text("Remarks / Customer response") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                                    OutlinedButton(onClick = { showFollowUpPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(if (editFollowUpAt == null) "SET FOLLOW-UP DATE & TIME" else "CHANGE FOLLOW-UP DATE & TIME")
+                                    }
+                                    if (editFollowUpAt != null) {
+                                        Text("Selected: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(editFollowUpAt!!))}")
+                                        TextButton(onClick = { editFollowUpAt = null }) { Text("CLEAR FOLLOW-UP") }
+                                    }
+                                }
+                                HorizontalDivider()
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    OutlinedButton(onClick = { editingLead = null }, modifier = Modifier.weight(1f)) { Text("CANCEL") }
+                                    Button(
+                                        onClick = {
+                                            onUpdateLead(lead.copy(
+                                                status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
+                                                followUpAt = editFollowUpAt, address = editAddress.trim(),
+                                                source = editSource.trim(), ownerId = editOwner.trim(),
+                                                priority = editPriority.trim().ifBlank { "Warm" },
+                                                loanAmount = editLoanAmount.replace(",", "").toDoubleOrNull() ?: 0.0,
+                                                businessType = editBusinessType.trim(),
+                                                businessVintageMonths = editBusinessVintage.toIntOrNull() ?: 0,
+                                                city = editCity.trim(), state = editState.trim(), pinCode = editPinCode.trim()
+                                            ))
+                                            editingLead = null
+                                        },
+                                        modifier = Modifier.weight(1.25f)
+                                    ) { Text("SAVE UPDATE") }
                                 }
                             }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                onUpdateLead(lead.copy(
-                                    status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
-                                    followUpAt = editFollowUpAt, customerId = editCustomerId.trim(), address = editAddress.trim(),
-                                    source = editSource.trim(), ownerId = editOwner.trim(),
-                                    priority = editPriority.trim().ifBlank { "Warm" },
-                                    loanAmount = editLoanAmount.replace(",", "").toDoubleOrNull() ?: 0.0,
-                                    businessType = editBusinessType.trim(),
-                                    businessVintageMonths = editBusinessVintage.toIntOrNull() ?: 0,
-                                    city = editCity.trim(), state = editState.trim(), pinCode = editPinCode.trim()
-                                ))
-                                editingLead = null
-                            }) { Text("SAVE UPDATE") }
-                        },
-                        dismissButton = { TextButton(onClick = { editingLead = null }) { Text("CANCEL") } }
-                    )
+                        }
+                    }
                 }
             }
         }
