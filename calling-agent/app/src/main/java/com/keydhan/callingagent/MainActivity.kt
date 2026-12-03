@@ -292,20 +292,69 @@ private fun KeyDhanApp(
                         }
                         Text("PERFORMANCE OVERVIEW", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         Text("Live summary from locally saved leads, call log and remarks. Dialer opened is not treated as a confirmed connection.", style = MaterialTheme.typography.bodySmall)
-                        val metrics = listOf("All" to leads.size, "Non-Attempted" to nonAttempted, "Attempted" to attempted, "Connected" to connected, "Not Connected" to notConnected, "Callback" to callbacks, "Converted" to converted)
+                        val calendar = java.util.Calendar.getInstance()
+                        calendar.set(java.util.Calendar.HOUR_OF_DAY, 0)
+                        calendar.set(java.util.Calendar.MINUTE, 0)
+                        calendar.set(java.util.Calendar.SECOND, 0)
+                        calendar.set(java.util.Calendar.MILLISECOND, 0)
+                        val todayStart = calendar.timeInMillis
+                        calendar.add(java.util.Calendar.DAY_OF_YEAR, 1)
+                        val tomorrowStart = calendar.timeInMillis
+                        calendar.add(java.util.Calendar.DAY_OF_YEAR, 1)
+                        val dayAfterTomorrow = calendar.timeInMillis
+                        val scheduledFollowUps = leads.filter { it.followUpAt != null }
+                        val todayFollowUps = scheduledFollowUps.count { (it.followUpAt ?: 0L) in todayStart until tomorrowStart }
+                        val missedFollowUps = scheduledFollowUps.count { (it.followUpAt ?: Long.MAX_VALUE) < todayStart }
+                        val tomorrowFollowUps = scheduledFollowUps.count { (it.followUpAt ?: 0L) in tomorrowStart until dayAfterTomorrow }
+                        val metrics = listOf(
+                            Triple("TOTAL LEADS", leads.size, "All"),
+                            Triple("NO ATTEMPTED", nonAttempted, "Non-Attempted"),
+                            Triple("ATTEMPTED", attempted, "Attempted"),
+                            Triple("CONNECTED", connected, "Connected"),
+                            Triple("FOLLOW UP", scheduledFollowUps.size, "Follow Up"),
+                            Triple("TODAY FOLLOW UP", todayFollowUps, "Today Follow Up"),
+                            Triple("MISSED FOLLOW UP", missedFollowUps, "Missed Follow Up"),
+                            Triple("TOMORROW FOLLOW UP", tomorrowFollowUps, "Tomorrow Follow Up")
+                        )
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF101F3A)),
+                            shape = MaterialTheme.shapes.extraLarge
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("SALES PERFORMANCE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                Text("Your daily sales at a glance", style = MaterialTheme.typography.titleLarge, color = androidx.compose.ui.graphics.Color.White)
+                                val conversion = if (attempted > 0) (connected * 100) / attempted else 0
+                                Text("$conversion% connection rate  •  $todayFollowUps follow-ups due today", style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFFB9C7DA))
+                            }
+                        }
+                        Text("SALES OVERVIEW", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         metrics.chunked(2).forEach { pair ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                pair.forEach { (label, count) ->
-                                    Card(Modifier.weight(1f)) {
-                                        Column(Modifier.padding(12.dp)) {
-                                            Text(count.toString(), style = MaterialTheme.typography.headlineMedium)
-                                            TextButton(onClick = { dashboardFilter = label }) { Text(label) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                pair.forEach { (label, count, filter) ->
+                                    val urgent = label == "MISSED FOLLOW UP" && count > 0
+                                    val dueToday = label == "TODAY FOLLOW UP" && count > 0
+                                    Card(
+                                        modifier = Modifier.weight(1f),
+                                        onClick = { dashboardFilter = filter },
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = when {
+                                                urgent -> androidx.compose.ui.graphics.Color(0xFF4A2632)
+                                                dueToday -> androidx.compose.ui.graphics.Color(0xFF3B3320)
+                                                else -> androidx.compose.ui.graphics.Color(0xFF192B49)
+                                            }
+                                        ),
+                                        shape = MaterialTheme.shapes.large
+                                    ) {
+                                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Text(count.toString(), style = MaterialTheme.typography.headlineMedium, color = androidx.compose.ui.graphics.Color.White)
+                                            Text(label, style = MaterialTheme.typography.labelMedium, color = if (urgent) androidx.compose.ui.graphics.Color(0xFFFFA6A6) else MaterialTheme.colorScheme.primary)
                                         }
                                     }
                                 }
-                                if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
+                        Text("LEAD WORKLIST", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         val filteredDashboardLeads = leads.filter { lead ->
                             when (dashboardFilter) {
                                 "Non-Attempted" -> lead.leadId !in attemptedIds
