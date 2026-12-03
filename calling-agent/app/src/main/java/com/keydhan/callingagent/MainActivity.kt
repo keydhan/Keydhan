@@ -275,6 +275,7 @@ private fun KeyDhanApp(
     var teamName by remember { mutableStateOf("") }
     var teamRole by remember { mutableStateOf("Sales Executive") }
     var teamTarget by remember { mutableStateOf("") }
+    var reportRange by remember { mutableStateOf("This Month") }
     var editingCall by remember { mutableStateOf<CallHistoryEntity?>(null) }
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
@@ -306,7 +307,7 @@ private fun KeyDhanApp(
                     }
                     HorizontalDivider()
                     Text("WORKSPACE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    listOf("Dashboard", "My CRM", "Add Lead", "Loan Pipeline", "Team & Targets", "Follow-ups", "Call Log").forEach { item ->
+                    listOf("Dashboard", "My CRM", "Add Lead", "Loan Pipeline", "Team & Targets", "Reports", "Follow-ups", "Call Log").forEach { item ->
                         NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
                             onClick = { selected = item; drawerScope.launch { drawerState.close() } },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
@@ -379,6 +380,108 @@ private fun KeyDhanApp(
                                 }
                             }
                         }
+                    }
+                    "Reports" -> {
+                        Text("Reports & Analytics", style = MaterialTheme.typography.headlineSmall)
+                        Text("Performance is calculated from locally saved CRM leads and call records.")
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                            listOf("Today", "7 Days", "This Month", "All Time").forEach { range ->
+                                FilterChip(selected = reportRange == range, onClick = { reportRange = range }, label = { Text(range) })
+                            }
+                        }
+                        val now = System.currentTimeMillis()
+                        val start = when (reportRange) {
+                            "Today" -> java.util.Calendar.getInstance().apply {
+                                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+                                set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                            "7 Days" -> now - 7L * 24 * 60 * 60 * 1000
+                            "This Month" -> java.util.Calendar.getInstance().apply {
+                                set(java.util.Calendar.DAY_OF_MONTH, 1); set(java.util.Calendar.HOUR_OF_DAY, 0)
+                                set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0)
+                                set(java.util.Calendar.MILLISECOND, 0)
+                            }.timeInMillis
+                            else -> 0L
+                        }
+                        val rangeCalls = calls.filter { it.callAt in start..now }
+                        val rangeLeadIds = rangeCalls.map { it.leadId }.toSet()
+                        val connectedTerms = listOf("connected", "answered", "interested", "callback", "call back", "talked")
+                        val connectedCalls = rangeCalls.count { call ->
+                            connectedTerms.any { term -> call.outcome.contains(term, true) || call.customerResponse.contains(term, true) || call.summary.contains(term, true) }
+                        }
+                        val interested = leads.count { lead ->
+                            lead.status.contains("interested", true) && lead.updatedAt in start..now
+                        }
+                        val newLeads = leads.count { it.createdAt in start..now }
+                        val completedFollowUps = leads.count { lead ->
+                            lead.status.equals("Follow-up Completed", true) && lead.updatedAt in start..now
+                        }
+                        val disbursedLeads = leads.filter { it.status.equals("Disbursed", true) && it.updatedAt in start..now }
+                        val disbursedAmount = disbursedLeads.sumOf { lead ->
+                            runCatching { JSONObject(lead.customFields).optDouble("disbursedAmount", lead.loanAmount) }.getOrDefault(lead.loanAmount)
+                        }
+                        val connectionRate = if (rangeCalls.isNotEmpty()) connectedCalls * 100.0 / rangeCalls.size else 0.0
+                        Text("PERIOD SUMMARY", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        val reportMetrics = listOf(
+                            "New Leads" to newLeads.toString(),
+                            "Call Records" to rangeCalls.size.toString(),
+                            "Connected Calls" to connectedCalls.toString(),
+                            "Connection Rate" to "%.1f%%".format(connectionRate),
+                            "Interested Leads" to interested.toString(),
+                            "Follow-ups Completed" to completedFollowUps.toString(),
+                            "Disbursed Cases" to disbursedLeads.size.toString(),
+                            "Disbursed Amount" to "₹" + "%,.0f".format(disbursedAmount)
+                        )
+                        reportMetrics.chunked(2).forEach { pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                pair.forEach { (label, value) ->
+                                    Card(Modifier.weight(1f)) {
+                                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                                            Text(label, style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Text("PIPELINE BY STAGE", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        val stages = listOf("New Lead", "Attempted", "Connected", "Interested", "Documents Pending", "Login/Attempt", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Rejected", "Not Interested")
+                        stages.forEach { stage ->
+                            val count = leads.count { it.status.equals(stage, true) }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(stage)
+                                Text(count.toString(), color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                        Text("PRODUCT PERFORMANCE", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        val productGroups = leads.groupBy { it.product.ifBlank { "Unspecified" } }.toList().sortedByDescending { it.second.size }
+                        productGroups.forEach { (name, group) ->
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Text(name, style = MaterialTheme.typography.titleSmall)
+                                    Text("Leads: ${group.size} • Interested: ${group.count { it.status.contains("interested", true) }} • Disbursed: ${group.count { it.status.equals("Disbursed", true) }}")
+                                }
+                            }
+                        }
+                        Text("TEAM PERFORMANCE", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        val members = runCatching { org.json.JSONArray(teamJson) }.getOrElse { org.json.JSONArray() }
+                        if (members.length() == 0) Text("Add team members in Team & Targets to view employee-wise performance.")
+                        (0 until members.length()).mapNotNull { members.optJSONObject(it) }.forEach { member ->
+                            val name = member.optString("name")
+                            val owned = leads.filter { it.ownerId.equals(name, true) }
+                            val memberCalls = rangeCalls.count { call -> owned.any { it.leadId == call.leadId } }
+                            val memberConnected = rangeCalls.count { call ->
+                                owned.any { it.leadId == call.leadId } &&
+                                    connectedTerms.any { term -> call.outcome.contains(term, true) || call.customerResponse.contains(term, true) || call.summary.contains(term, true) }
+                            }
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(10.dp)) {
+                                    Text(name + " • " + member.optString("role"), style = MaterialTheme.typography.titleSmall)
+                                    Text("Assigned leads: ${owned.size} • Call records in period: $memberCalls • Connected: $memberConnected")
+                                }
+                            }
+                        }
+                        Text("Note: Call Records are saved dialer/call-log entries, not independently verified carrier call detail records. Disbursed amount uses customFields.disbursedAmount when available; otherwise it falls back to the lead's requested loan amount. Stage counts show current pipeline status.")
                     }
                     "Loan Pipeline" -> {
                         val stages = listOf("New Lead", "Attempted", "Connected", "Interested", "Documents Pending", "Login/Attempt", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Rejected", "Not Interested")
