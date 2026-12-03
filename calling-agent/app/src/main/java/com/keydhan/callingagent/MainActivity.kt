@@ -1080,8 +1080,11 @@ private fun KeyDhanApp(
                                             }
                                             androidx.compose.material3.Surface(onClick = {
                                                 if (cleanMobile.isNotBlank()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))) }
-                                            }, modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF173F3A), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x6674C7A5))) {
-                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("WA", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFF8BE0B7)) }
+                                            }, modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF25D366), border = androidx.compose.foundation.BorderStroke(0.8.dp, androidx.compose.ui.graphics.Color(0xFFB8F2CC)), shadowElevation = 3.dp) {
+                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                    Icon(Icons.Default.Chat, contentDescription = "Open WhatsApp", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(19.dp))
+                                                    Icon(Icons.Default.Call, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF25D366), modifier = Modifier.size(9.dp))
+                                                }
                                             }
                                             androidx.compose.material3.Surface(onClick = {
                                                 if (hasSavedGps) {
