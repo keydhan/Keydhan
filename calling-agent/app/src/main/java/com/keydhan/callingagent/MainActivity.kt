@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
@@ -1078,12 +1081,21 @@ private fun KeyDhanApp(
                                             androidx.compose.material3.Surface(onClick = { onDial(lead) }, modifier = Modifier.size(25.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x99E4C56A))) {
                                                 Box(contentAlignment = androidx.compose.ui.Alignment.Center) { androidx.compose.material3.Icon(Icons.Default.Call, contentDescription = "Call", tint = androidx.compose.ui.graphics.Color(0xFF172746), modifier = Modifier.size(15.dp)) }
                                             }
-                                            androidx.compose.material3.Surface(onClick = {
-                                                if (cleanMobile.isNotBlank()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))) }
-                                            }, modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF25D366), border = androidx.compose.foundation.BorderStroke(0.8.dp, androidx.compose.ui.graphics.Color(0xFFB8F2CC)), shadowElevation = 3.dp) {
-                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                                                    Icon(Icons.Default.Chat, contentDescription = "Open WhatsApp", tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(19.dp))
-                                                    Icon(Icons.Default.Call, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFF25D366), modifier = Modifier.size(9.dp))
+                                            val whatsappLogo = remember(context) {
+                                                runCatching {
+                                                    context.packageManager.getApplicationIcon("com.whatsapp").toBitmap().asImageBitmap()
+                                                }.getOrNull()
+                                            }
+                                            androidx.compose.foundation.layout.Box(
+                                                modifier = Modifier.size(29.dp).clickable {
+                                                    if (cleanMobile.isNotBlank()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))) }
+                                                },
+                                                contentAlignment = androidx.compose.ui.Alignment.Center
+                                            ) {
+                                                if (whatsappLogo != null) {
+                                                    Image(whatsappLogo, contentDescription = "Open WhatsApp", modifier = Modifier.size(27.dp))
+                                                } else {
+                                                    Icon(Icons.Default.Chat, contentDescription = "Open WhatsApp", tint = androidx.compose.ui.graphics.Color(0xFF25D366), modifier = Modifier.size(25.dp))
                                                 }
                                             }
                                             androidx.compose.material3.Surface(onClick = {
@@ -1094,8 +1106,19 @@ private fun KeyDhanApp(
                                                 } else if (mapQuery.isNotBlank()) {
                                                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(mapQuery)}"))) }
                                                 }
-                                            }, enabled = hasSavedGps || mapQuery.isNotBlank(), modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF243D60), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x667FA6D8))) {
-                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("📍", style = MaterialTheme.typography.labelSmall) }
+                                            }, enabled = hasSavedGps || mapQuery.isNotBlank(), modifier = Modifier.size(29.dp)) {
+                                                Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                    val mapsLogo = remember(context) {
+                                                        runCatching {
+                                                            context.packageManager.getApplicationIcon("com.google.android.apps.maps").toBitmap().asImageBitmap()
+                                                        }.getOrNull()
+                                                    }
+                                                    if (mapsLogo != null) {
+                                                        Image(mapsLogo, contentDescription = "Open Google Maps", modifier = Modifier.size(27.dp))
+                                                    } else {
+                                                        Text("📍", style = MaterialTheme.typography.labelSmall)
+                                                    }
+                                                }
                                             }
                                             androidx.compose.material3.Surface(onClick = { gpsLeadToConfirm = lead }, modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF40391F), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x99E4C56A))) {
                                                 Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("GPS", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978)) }
