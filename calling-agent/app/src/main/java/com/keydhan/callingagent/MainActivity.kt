@@ -39,6 +39,13 @@ class MainActivity : ComponentActivity() {
             var backupMessage by remember { mutableStateOf("") }
             val leads by database.leads().observeLeads().collectAsState(initial = emptyList())
             val calls by database.calls().observeCalls().collectAsState(initial = emptyList())
+            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+            LaunchedEffect(Unit) {
+                FollowUpReminder.createChannel(this@MainActivity)
+                if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                ) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
 
             KeyDhanApp(
                 leads = leads,
@@ -115,7 +122,27 @@ class MainActivity : ComponentActivity() {
                     }
                 },
                 onUpdateLead = { lead ->
-                    lifecycleScope.launch { database.leads().upsert(lead.copy(updatedAt = System.currentTimeMillis())) }
+                    lifecycleScope.launch {
+                        val previous = database.leads().get(lead.leadId)
+                        val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
+                        if (previous?.followUpAt != null && previous.followUpAt != lead.followUpAt) {
+                            val history = fields.optJSONArray("FollowUp_History") ?: org.json.JSONArray()
+                            val event = JSONObject()
+                                .put("event", if (lead.followUpAt == null) "Completed/Cleared" else "Rescheduled")
+                                .put("previousAt", previous.followUpAt)
+                                .put("newAt", lead.followUpAt ?: JSONObject.NULL)
+                                .put("recordedAt", System.currentTimeMillis())
+                            history.put(event)
+                            fields.put("FollowUp_History", history)
+                        } else if (previous == null && lead.followUpAt != null) {
+                            val history = fields.optJSONArray("FollowUp_History") ?: org.json.JSONArray()
+                            history.put(JSONObject().put("event", "Scheduled").put("newAt", lead.followUpAt).put("recordedAt", System.currentTimeMillis()))
+                            fields.put("FollowUp_History", history)
+                        }
+                        val saved = lead.copy(customFields = fields.toString(), updatedAt = System.currentTimeMillis())
+                        database.leads().upsert(saved)
+                        FollowUpReminder.schedule(this@MainActivity, saved.leadId, saved.customerName, saved.mobile, saved.followUpAt)
+                    }
                 },
                 onAutoCallStart = { lead, callId ->
                     lifecycleScope.launch {
