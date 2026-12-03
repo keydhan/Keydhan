@@ -591,7 +591,15 @@ private fun KeyDhanApp(
                                         Text(if (due < now) "OVERDUE" else "UPCOMING", color = if (due < now) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                                         Text("Status: ${lead.status}")
                                         if (lead.remarks.isNotBlank()) Text("Remarks: ${lead.remarks}")
-                                        OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt; editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source; editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = if (lead.loanAmount > 0) lead.loanAmount.toString() else ""; editBusinessType = lead.businessType; editBusinessVintage = if (lead.businessVintageMonths > 0) lead.businessVintageMonths.toString() else ""; editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode }) { Text("UPDATE FOLLOW-UP") }
+                                        val followUpHistory = runCatching { JSONObject(lead.customFields).optJSONArray("FollowUp_History") }.getOrNull()
+                                        if (followUpHistory != null && followUpHistory.length() > 0) {
+                                            val lastEvent = followUpHistory.optJSONObject(followUpHistory.length() - 1)
+                                            Text("History: ${lastEvent?.optString("event").orEmpty()} • ${lastEvent?.optLong("recordedAt")?.let { java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it)) }.orEmpty()}", style = MaterialTheme.typography.bodySmall)
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OutlinedButton(onClick = { editingLead = lead; editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt; editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source; editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = if (lead.loanAmount > 0) lead.loanAmount.toString() else ""; editBusinessType = lead.businessType; editBusinessVintage = if (lead.businessVintageMonths > 0) lead.businessVintageMonths.toString() else ""; editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode }) { Text("RESCHEDULE") }
+                                            Button(onClick = { onUpdateLead(lead.copy(followUpAt = null, status = "Follow-up Completed")) }) { Text("COMPLETE") }
+                                        }
                                     }
                                 }
                             }
