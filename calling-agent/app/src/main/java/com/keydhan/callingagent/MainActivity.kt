@@ -1050,12 +1050,6 @@ private fun KeyDhanApp(
                                                     Text("WA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                                 }
                                                 IconButton(
-                                                    onClick = { gpsLeadToConfirm = lead },
-                                                    modifier = Modifier.size(29.dp)
-                                                ) {
-                                                    Text("◎", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                                                }
-                                                IconButton(
                                                     onClick = {
                                                         if (hasSavedGps) {
                                                             val navigation = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$savedLat,$savedLng"))
@@ -1073,6 +1067,12 @@ private fun KeyDhanApp(
                                                     modifier = Modifier.size(29.dp)
                                                 ) {
                                                     Text("⌖", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                                                }
+                                                IconButton(
+                                                    onClick = { gpsLeadToConfirm = lead },
+                                                    modifier = Modifier.size(29.dp)
+                                                ) {
+                                                    Text("◎", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                                                 }
                                             }
                                         }
