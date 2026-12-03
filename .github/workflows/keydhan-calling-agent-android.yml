@@ -1,4 +1,5 @@
 # Build workflow for the KeyDhan Calling Agent Android debug APK.
+# Trigger refresh after Gradle wrapper workflow fix.
 name: KeyDhan Calling Agent Android APK
 
 on:
