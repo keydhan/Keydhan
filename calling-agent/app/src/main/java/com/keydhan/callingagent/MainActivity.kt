@@ -1055,7 +1055,7 @@ private fun KeyDhanApp(
                                         val lakh = lead.loanAmount / 100000.0
                                         "${if (lakh % 1.0 == 0.0) lakh.toInt().toString() else "%.1f".format(lakh)}L"
                                     } else "₹${"%,.0f".format(lead.loanAmount)}"
-                                    Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Column(Modifier.padding(horizontal = 7.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                         // One-line identity: Customer Name | Mobile Number | Warm/Hot/Cold.
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFFF5F7FC))
@@ -1070,7 +1070,7 @@ private fun KeyDhanApp(
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                             Text(amountLabel, style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978), maxLines = 1)
                                             Text(lead.product, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFFC5D0E2), maxLines = 1, modifier = Modifier.weight(1f))
-                                            androidx.compose.material3.Surface(onClick = { onDial(lead) }, modifier = Modifier.size(29.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF243D60), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x667FA6D8))) {
+                                            androidx.compose.material3.Surface(onClick = { onDial(lead) }, modifier = Modifier.size(25.dp), shape = androidx.compose.foundation.shape.CircleShape, color = androidx.compose.ui.graphics.Color(0xFF243D60), border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x667FA6D8))) {
                                                 Box(contentAlignment = androidx.compose.ui.Alignment.Center) { Text("☎", style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color(0xFFE4C56A)) }
                                             }
                                             androidx.compose.material3.Surface(onClick = {
@@ -1104,7 +1104,7 @@ private fun KeyDhanApp(
                                                 editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
                                                 editingLead = lead
                                                 showFollowUpPicker = true
-                                            }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                                            }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) {
                                                 Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                             }
                                             TextButton(onClick = {
