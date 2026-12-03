@@ -184,6 +184,16 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 },
+                onAttachDocument = { lead, uri ->
+                    lifecycleScope.launch {
+                        runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                        val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
+                        val docs = fields.optJSONArray("Loan_Documents") ?: org.json.JSONArray()
+                        docs.put(JSONObject().put("type", "Customer Document").put("uri", uri.toString()).put("name", uri.lastPathSegment ?: "Document").put("addedAt", System.currentTimeMillis()))
+                        fields.put("Loan_Documents", docs)
+                        database.leads().upsert(lead.copy(customFields = fields.toString(), updatedAt = System.currentTimeMillis()))
+                    }
+                },
                 onCreateBackup = { uri ->
                     lifecycleScope.launch {
                         runCatching {
@@ -232,7 +242,8 @@ private fun KeyDhanApp(
     onAutoCallStart: (LeadEntity, String) -> Unit,
     onUpdateCall: (CallHistoryEntity) -> Unit,
     onCreateBackup: (Uri) -> Unit,
-    onRestoreBackup: (Uri) -> Unit
+    onRestoreBackup: (Uri) -> Unit,
+    onAttachDocument: (LeadEntity, Uri) -> Unit
 ) {
     var selected by remember { mutableStateOf("Dashboard") }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -274,6 +285,12 @@ private fun KeyDhanApp(
     var callOutcome by remember { mutableStateOf("") }
     var callResponse by remember { mutableStateOf("") }
     var callSummary by remember { mutableStateOf("") }
+    var documentLead by remember { mutableStateOf<LeadEntity?>(null) }
+    val documentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val lead = documentLead
+        if (uri != null && lead != null) onAttachDocument(lead, uri)
+        documentLead = null
+    }
 
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) onImportExcel(uri)
@@ -302,7 +319,7 @@ private fun KeyDhanApp(
                     }
                     HorizontalDivider()
                     Text("WORKSPACE", modifier = Modifier.padding(start = 20.dp, top = 12.dp), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    listOf("Dashboard", "My CRM", "Add Lead", "Follow-ups", "Call Log").forEach { item ->
+                    listOf("Dashboard", "My CRM", "Add Lead", "Loan Pipeline", "Follow-ups", "Call Log").forEach { item ->
                         NavigationDrawerItem(label = { Text(item) }, selected = selected == item,
                             onClick = { selected = item; drawerScope.launch { drawerState.close() } },
                             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding))
@@ -332,6 +349,48 @@ private fun KeyDhanApp(
             ) {
 
                 when (selected) {
+                    "Loan Pipeline" -> {
+                        val stages = listOf("New Lead", "Attempted", "Connected", "Interested", "Documents Pending", "Login/Attempt", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Rejected", "Not Interested")
+                        Text("Loan Pipeline", style = MaterialTheme.typography.headlineSmall)
+                        Text("Track every loan case from enquiry to disbursement. Changes are saved on this device.")
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(stages) { stage ->
+                                val stageLeads = leads.filter { it.status.equals(stage, true) }
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(stage, style = MaterialTheme.typography.titleMedium)
+                                            Text(stageLeads.size.toString(), color = MaterialTheme.colorScheme.primary)
+                                        }
+                                        stageLeads.forEach { lead ->
+                                            HorizontalDivider()
+                                            Text(lead.customerName, style = MaterialTheme.typography.titleSmall)
+                                            Text("${lead.mobile} • ${lead.product} • ₹${"%,.0f".format(lead.loanAmount)}")
+                                            val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
+                                            val docs = fields.optJSONArray("Loan_Documents") ?: org.json.JSONArray()
+                                            Text("Documents attached: ${docs.length()}")
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                var showStages by remember(lead.leadId) { mutableStateOf(false) }
+                                                OutlinedButton(onClick = { showStages = true }) { Text("CHANGE STAGE") }
+                                                OutlinedButton(onClick = { documentLead = lead; documentPicker.launch(arrayOf("application/pdf", "image/*")) }) { Text("ATTACH DOC") }
+                                                if (showStages) AlertDialog(
+                                                    onDismissRequest = { showStages = false },
+                                                    title = { Text("Move ${lead.customerName}") },
+                                                    text = { Column { stages.forEach { next -> TextButton(onClick = { onUpdateLead(lead.copy(status = next, updatedAt = System.currentTimeMillis())); showStages = false }) { Text(next) } } } },
+                                                    confirmButton = { TextButton(onClick = { showStages = false }) { Text("CLOSE") } }
+                                                )
+                                            }
+                                            for (i in 0 until docs.length()) {
+                                                val doc = docs.optJSONObject(i) ?: continue
+                                                Text("📎 ${doc.optString("name")}")
+                                            }
+                                        }
+                                        if (stageLeads.isEmpty()) Text("No cases in this stage", style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     "Dashboard" -> {
                         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF123B35))) {
                             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
