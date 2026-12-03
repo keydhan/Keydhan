@@ -134,15 +134,7 @@ class MainActivity : ComponentActivity() {
                                 "Backup saved: ${snapshot.leads.size} leads, ${snapshot.calls.size} call records, ${snapshot.knowledge.size} knowledge entries."
                             }
                         }.onSuccess { message ->
-                            backupMessage = "$message Sharing options opened. Choose Google Drive, JioCloud, OneDrive, Dropbox or another installed app."
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                clipData = android.content.ClipData.newUri(contentResolver, "KeyDhan CRM Backup", uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
-                            runCatching { startActivity(Intent.createChooser(shareIntent, "Save KeyDhan backup to")) }
-                                .onFailure { backupMessage = "$message You can find the saved file at the location selected." }
+                            backupMessage = "$message Saved directly to the location selected in the file picker."
                         }.onFailure { backupMessage = "Backup failed: ${it.message}" }
                     }
                 },
@@ -418,12 +410,31 @@ private fun KeyDhanApp(
                         Text("Import matches Lead_ID first, then mobile number. Missing columns or rows never delete existing leads. Existing remarks and call history are preserved.")
                     }
                     "Backup" -> {
-                        Text("Offline Backup & Restore", style = MaterialTheme.typography.titleLarge)
-                        Text("All backup data stays on this device until you choose where to save or share the file.")
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF172B4D)),
+                            shape = MaterialTheme.shapes.extraLarge
+                        ) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("KEYDHAN™ CLOUD BACKUP", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                Text("Protect your sales data", style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White)
+                                Text("Export your complete CRM backup to Google Drive, Microsoft OneDrive, JioCloud or another installed storage provider. Select the cloud location in the Android file picker.", color = androidx.compose.ui.graphics.Color(0xFFD6DEEA), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        Text("CLOUD BACKUP", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Button(onClick = { backupExportPicker.launch("KeyDhan_Calling_Agent_Backup.xlsx") }, modifier = Modifier.fillMaxWidth()) {
+                            Text("☁  EXPORT BACKUP TO CLOUD")
+                        }
+                        OutlinedButton(onClick = { backupImportPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("☁  IMPORT BACKUP FROM CLOUD")
+                        }
+                        Text("In the file picker, choose Google Drive, OneDrive or JioCloud. These apps must be installed and signed in to appear as available locations.", style = MaterialTheme.typography.bodySmall)
+                        HorizontalDivider()
+                        Text("LOCAL / EXCEL BACKUP", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                         Button(onClick = { backupExportPicker.launch("KeyDhan_Full_Backup.xlsx") }, modifier = Modifier.fillMaxWidth()) { Text("CREATE FULL EXCEL BACKUP") }
-                        OutlinedButton(onClick = { backupImportPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel")) }, modifier = Modifier.fillMaxWidth()) { Text("RESTORE / MERGE FROM BACKUP") }
-                        if (backupMessage.isNotBlank()) Text(backupMessage)
-                        Text("Workbook contains separate Leads, Call_History and Knowledge sheets. Restore merges by record ID and does not delete other local records.")
+                        OutlinedButton(onClick = { backupImportPicker.launch(arrayOf("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) { Text("RESTORE / MERGE FROM BACKUP") }
+                        if (backupMessage.isNotBlank()) Text(backupMessage, style = MaterialTheme.typography.bodyMedium)
+                        Text("Backup includes Leads, Call_History and Knowledge sheets. Restore merges records and keeps existing local records; it does not delete records missing from the backup.", style = MaterialTheme.typography.bodySmall)
                     }
                     "Follow-ups" -> {
                         val followUpLeads = leads.filter { it.followUpAt != null }.sortedBy { it.followUpAt }
