@@ -47,6 +47,8 @@ class MainActivity : ComponentActivity() {
                 ) notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
 
+            var appUnlocked by remember { mutableStateOf(false) }
+            if (appUnlocked) {
             KeyDhanApp(
                 leads = leads,
                 calls = calls,
@@ -226,6 +228,9 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             )
+            } else {
+                KeyDhanPinLock { appUnlocked = true }
+            }
         }
     }
 }
