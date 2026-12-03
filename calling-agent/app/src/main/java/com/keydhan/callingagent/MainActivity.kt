@@ -939,84 +939,70 @@ private fun KeyDhanApp(
                                 val followLabel = lead.followUpAt?.let {
                                     "Follow-up: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it))}"
                                 } ?: "Follow-up: Not set"
+                                val mapQuery = listOf(lead.address, lead.city, lead.state, lead.pinCode).filter { it.isNotBlank() }.joinToString(", ")
+                                val cleanMobile = lead.mobile.filter { it.isDigit() }.takeLast(10)
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                                    border = androidx.compose.foundation.BorderStroke(0.6.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
+                                    border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant),
                                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                                 ) {
-                                    Column(
-                                        Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                        verticalArrangement = Arrangement.spacedBy(3.dp)
-                                    ) {
-                                        // Customer name + priority
-                                        Row(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                        ) {
+                                    Column(Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        // Name + priority
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f))
-                                            Text(
-                                                "● ${lead.priority.uppercase()}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = when (lead.priority.lowercase()) {
-                                                    "hot" -> androidx.compose.ui.graphics.Color(0xFFFF8A80)
-                                                    "cold" -> androidx.compose.ui.graphics.Color(0xFF90CAF9)
-                                                    else -> MaterialTheme.colorScheme.primary
-                                                }
-                                            )
+                                            Text("● ${lead.priority.uppercase()}", style = MaterialTheme.typography.labelSmall, color = when (lead.priority.lowercase()) {
+                                                "hot" -> androidx.compose.ui.graphics.Color(0xFFFF8A80)
+                                                "cold" -> androidx.compose.ui.graphics.Color(0xFF90CAF9)
+                                                else -> MaterialTheme.colorScheme.primary
+                                            })
                                         }
-                                        // Loan amount + product + current status
-                                        Row(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                "₹${"%,.0f".format(lead.loanAmount)}  •  ${lead.product}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                maxLines = 1,
-                                                modifier = Modifier.weight(1f),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                        // Loan amount + product + lead status
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Text("₹${"%,.0f".format(lead.loanAmount)}  •  ${lead.product}", style = MaterialTheme.typography.bodySmall, maxLines = 1, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                         }
-                                        // Mobile number + quick call
-                                        Row(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                        ) {
+                                        // Number followed by Call, WhatsApp and Location icon buttons
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                                Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                Spacer(Modifier.width(5.dp))
+                                                Icon(Icons.Default.Phone, contentDescription = null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                Spacer(Modifier.width(4.dp))
                                                 Text(lead.mobile, style = MaterialTheme.typography.bodySmall, maxLines = 1)
                                             }
-                                            OutlinedButton(
-                                                onClick = { onDial(lead) },
-                                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                                modifier = Modifier.height(28.dp)
-                                            ) {
-                                                Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(12.dp))
-                                                Spacer(Modifier.width(3.dp))
-                                                Text("CALL", style = MaterialTheme.typography.labelSmall)
+                                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                                IconButton(onClick = { onDial(lead) }, modifier = Modifier.size(29.dp)) {
+                                                    Icon(Icons.Default.Call, contentDescription = "Call customer", modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                                }
+                                                IconButton(
+                                                    onClick = {
+                                                        if (cleanMobile.isNotBlank()) {
+                                                            val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))
+                                                            runCatching { context.startActivity(waIntent) }
+                                                        }
+                                                    },
+                                                    modifier = Modifier.size(29.dp)
+                                                ) {
+                                                    Text("WA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                                }
+                                                IconButton(
+                                                    onClick = {
+                                                        if (mapQuery.isNotBlank()) {
+                                                            val mapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(mapQuery)}"))
+                                                            runCatching { context.startActivity(mapIntent) }
+                                                        }
+                                                    },
+                                                    enabled = mapQuery.isNotBlank(),
+                                                    modifier = Modifier.size(29.dp)
+                                                ) {
+                                                    Icon(Icons.Default.LocationOn, contentDescription = "Open customer location", modifier = Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
+                                                }
                                             }
                                         }
-                                        // Follow-up + update + full view
-                                        Row(
-                                            Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                followLabel,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1,
-                                                modifier = Modifier.weight(1f),
-                                                color = if (lead.followUpAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        // Follow-up + update + view
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                            Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                                 TextButton(
                                                     onClick = {
                                                         editRemarks = lead.remarks
@@ -1036,12 +1022,12 @@ private fun KeyDhanApp(
                                                         editingLead = lead
                                                     },
                                                     contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
-                                                    modifier = Modifier.height(28.dp)
+                                                    modifier = Modifier.height(27.dp)
                                                 ) { Text("UPDATE", style = MaterialTheme.typography.labelSmall) }
                                                 TextButton(
                                                     onClick = { viewingLead = lead },
                                                     contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp),
-                                                    modifier = Modifier.height(28.dp)
+                                                    modifier = Modifier.height(27.dp)
                                                 ) { Text("VIEW", style = MaterialTheme.typography.labelSmall) }
                                             }
                                         }
