@@ -9,7 +9,8 @@ import java.io.OutputStream
 data class CrmBackup(
     val leads: List<LeadEntity>,
     val calls: List<CallHistoryEntity>,
-    val knowledge: List<KnowledgeEntryEntity>
+    val knowledge: List<KnowledgeEntryEntity>,
+    val teamJson: String = "[]"
 )
 
 object BackupExcel {
@@ -42,6 +43,9 @@ object BackupExcel {
                         .forEachIndexed { i, v -> r.createCell(i).setCellValue(v) }
                 }
             }
+            val team = book.createSheet("Team_Targets")
+            team.createRow(0).also { r -> listOf("Team_Members_JSON").forEachIndexed { i, v -> r.createCell(i).setCellValue(v) } }
+            team.createRow(1).createCell(0).setCellValue(snapshot.teamJson)
             book.write(output)
         }
     }
@@ -87,8 +91,9 @@ object BackupExcel {
                     approved = v.getOrNull(3).toBoolean(), createdAt = v.getOrNull(4)?.toLongOrNull() ?: System.currentTimeMillis()
                 )
             }
-            require(leads.isNotEmpty() || calls.isNotEmpty() || knowledge.isNotEmpty()) { "No CRM backup sheets found. Select a KeyDhan backup workbook." }
-            return CrmBackup(leads, calls, knowledge)
+            val teamJson = book.getSheet("Team_Targets")?.getRow(1)?.getCell(0)?.let { formatter.formatCellValue(it).trim() }?.takeIf { it.isNotBlank() } ?: "[]"
+            require(leads.isNotEmpty() || calls.isNotEmpty() || knowledge.isNotEmpty() || teamJson != "[]") { "No CRM backup sheets found. Select a KeyDhan backup workbook." }
+            return CrmBackup(leads, calls, knowledge, teamJson)
         }
     }
 }
