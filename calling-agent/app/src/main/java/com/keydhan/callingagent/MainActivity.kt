@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -1077,6 +1078,33 @@ private fun KeyDhanApp(
                                     Column(Modifier.padding(horizontal = 7.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                         // One-line identity: Customer Name | Mobile Number | Warm/Hot/Cold.
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            IconButton(
+                                                onClick = {
+                                                    val shareText = buildString {
+                                                        appendLine("KEYDHAN - CUSTOMER LEAD")
+                                                        appendLine("Name: " + formatCustomerName(lead.customerName))
+                                                        appendLine("Mobile: " + lead.mobile)
+                                                        appendLine("Product: " + lead.product)
+                                                        appendLine("Loan Amount: ₹" + "%,.0f".format(lead.loanAmount))
+                                                        appendLine("Priority: " + lead.priority)
+                                                        appendLine("Status: " + lead.status)
+                                                        if (lead.city.isNotBlank()) appendLine("City: " + lead.city)
+                                                        if (lead.state.isNotBlank()) appendLine("State: " + lead.state)
+                                                        if (lead.pinCode.isNotBlank()) appendLine("PIN: " + lead.pinCode)
+                                                        if (lead.address.isNotBlank()) appendLine("Address: " + lead.address)
+                                                        if (lead.remarks.isNotBlank()) appendLine("Remarks: " + lead.remarks)
+                                                    }
+                                                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                        type = "text/plain"
+                                                        putExtra(Intent.EXTRA_SUBJECT, "KeyDhan Lead - " + formatCustomerName(lead.customerName))
+                                                        putExtra(Intent.EXTRA_TEXT, shareText)
+                                                    }
+                                                    context.startActivity(Intent.createChooser(sendIntent, "Share customer details"))
+                                                },
+                                                modifier = Modifier.size(28.dp)
+                                            ) {
+                                                Icon(Icons.Default.Share, contentDescription = "Share customer lead", tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(19.dp))
+                                            }
                                             Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFFF5F7FC))
                                             Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelMedium, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
                                             Box {
