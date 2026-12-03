@@ -79,6 +79,16 @@ class MainActivity : ComponentActivity() {
                                             product = incoming.product.ifBlank { existing.product },
                                             status = incoming.status.ifBlank { existing.status },
                                             remarks = incoming.remarks.ifBlank { existing.remarks },
+                                            source = incoming.source.ifBlank { existing.source },
+                                            ownerId = incoming.ownerId.ifBlank { existing.ownerId },
+                                            priority = incoming.priority.ifBlank { existing.priority },
+                                            loanAmount = if (incoming.loanAmount > 0) incoming.loanAmount else existing.loanAmount,
+                                            businessType = incoming.businessType.ifBlank { existing.businessType },
+                                            businessVintageMonths = if (incoming.businessVintageMonths > 0) incoming.businessVintageMonths else existing.businessVintageMonths,
+                                            city = incoming.city.ifBlank { existing.city },
+                                            state = incoming.state.ifBlank { existing.state },
+                                            pinCode = incoming.pinCode.ifBlank { existing.pinCode },
+                                            createdAt = if (existing.createdAt > 0) existing.createdAt else incoming.createdAt,
                                             followUpAt = incoming.followUpAt ?: existing.followUpAt,
                                             updatedAt = System.currentTimeMillis()
                                         )
