@@ -296,6 +296,66 @@ private fun KeyDhanApp(
     var editFollowUpAt by remember { mutableStateOf<Long?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    var gpsLeadToConfirm by remember { mutableStateOf<LeadEntity?>(null) }
+    var gpsMessage by remember { mutableStateOf("") }
+    var gpsMessageVisible by remember { mutableStateOf(false) }
+    fun fetchGpsForLead(lead: LeadEntity) {
+        val manager = context.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+        val provider = when {
+            manager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) -> android.location.LocationManager.GPS_PROVIDER
+            manager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER) -> android.location.LocationManager.NETWORK_PROVIDER
+            else -> null
+        }
+        if (provider == null) {
+            gpsMessage = "Please turn on Location/GPS and try again."
+            gpsMessageVisible = true
+            return
+        }
+        fun saveLocation(location: android.location.Location?) {
+            if (location == null) {
+                gpsMessage = "Current location not available. Please move outdoors and try again."
+            } else {
+                val fields = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
+                fields.put("customerLatitude", location.latitude)
+                fields.put("customerLongitude", location.longitude)
+                fields.put("customerLocationCapturedAt", System.currentTimeMillis())
+                onUpdateLead(lead.copy(customFields = fields.toString()))
+                gpsMessage = "Customer GPS saved: %.6f, %.6f".format(location.latitude, location.longitude)
+            }
+            gpsMessageVisible = true
+        }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                manager.getCurrentLocation(provider, null, context.mainExecutor) { location -> saveLocation(location) }
+            } else {
+                @Suppress("DEPRECATION")
+                manager.requestSingleUpdate(provider, object : android.location.LocationListener {
+                    override fun onLocationChanged(location: android.location.Location) = saveLocation(location)
+                    @Deprecated("Deprecated in Android")
+                    override fun onStatusChanged(providerName: String?, status: Int, extras: android.os.Bundle?) {}
+                    override fun onProviderEnabled(providerName: String) {}
+                    override fun onProviderDisabled(providerName: String) {}
+                }, android.os.Looper.getMainLooper())
+            }
+        } catch (_: SecurityException) {
+            gpsMessage = "Location permission is required to capture GPS."
+            gpsMessageVisible = true
+        } catch (e: Exception) {
+            gpsMessage = "Could not fetch GPS: ${e.message ?: "Unknown error"}"
+            gpsMessageVisible = true
+        }
+    }
+    val gpsPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        val allowed = grants[android.Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            grants[android.Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        val lead = gpsLeadToConfirm
+        gpsLeadToConfirm = null
+        if (allowed && lead != null) fetchGpsForLead(lead)
+        else {
+            gpsMessage = "Location permission denied. Allow location access to save customer GPS."
+            gpsMessageVisible = true
+        }
+    }
     val teamPrefs = remember { context.getSharedPreferences("keydhan_team", android.content.Context.MODE_PRIVATE) }
     var teamJson by remember { mutableStateOf(teamPrefs.getString("members", "[]") ?: "[]") }
     var teamName by remember { mutableStateOf("") }
@@ -940,6 +1000,10 @@ private fun KeyDhanApp(
                                     "Follow-up: ${java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(it))}"
                                 } ?: "Follow-up: Not set"
                                 val mapQuery = listOf(lead.address, lead.city, lead.state, lead.pinCode).filter { it.isNotBlank() }.joinToString(", ")
+                                val leadGps = runCatching { JSONObject(lead.customFields) }.getOrElse { JSONObject() }
+                                val savedLat = leadGps.optDouble("customerLatitude", Double.NaN)
+                                val savedLng = leadGps.optDouble("customerLongitude", Double.NaN)
+                                val hasSavedGps = savedLat.isFinite() && savedLng.isFinite()
                                 val cleanMobile = lead.mobile.filter { it.isDigit() }.takeLast(10)
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
@@ -986,13 +1050,26 @@ private fun KeyDhanApp(
                                                     Text("WA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                                 }
                                                 IconButton(
+                                                    onClick = { gpsLeadToConfirm = lead },
+                                                    modifier = Modifier.size(29.dp)
+                                                ) {
+                                                    Text("◎", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                                                }
+                                                IconButton(
                                                     onClick = {
-                                                        if (mapQuery.isNotBlank()) {
+                                                        if (hasSavedGps) {
+                                                            val navigation = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$savedLat,$savedLng"))
+                                                            val fallback = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$savedLat,$savedLng?q=$savedLat,$savedLng(${Uri.encode(lead.customerName)})"))
+                                                            runCatching {
+                                                                if (navigation.resolveActivity(context.packageManager) != null) context.startActivity(navigation)
+                                                                else context.startActivity(fallback)
+                                                            }
+                                                        } else if (mapQuery.isNotBlank()) {
                                                             val mapIntent = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(mapQuery)}"))
                                                             runCatching { context.startActivity(mapIntent) }
                                                         }
                                                     },
-                                                    enabled = mapQuery.isNotBlank(),
+                                                    enabled = hasSavedGps || mapQuery.isNotBlank(),
                                                     modifier = Modifier.size(29.dp)
                                                 ) {
                                                     Text("⌖", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -1071,6 +1148,31 @@ private fun KeyDhanApp(
                             dismissButton = { TextButton(onClick = { showFollowUpPicker = false }) { Text("CANCEL") } }
                         ) { DatePicker(state = pickerState) }
                     }
+                }
+                gpsLeadToConfirm?.let { lead ->
+                    AlertDialog(
+                        onDismissRequest = { gpsLeadToConfirm = null },
+                        title = { Text("Fetch Customer Location") },
+                        text = { Text("Are you currently at ${lead.customerName}'s location? If you are there, tap OK to capture this phone's current GPS coordinates and save them to this lead.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                gpsLeadToConfirm = null
+                                val fine = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                val coarse = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                if (fine || coarse) fetchGpsForLead(lead)
+                                else gpsPermissionLauncher.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                            }) { Text("OK, FETCH GPS") }
+                        },
+                        dismissButton = { TextButton(onClick = { gpsLeadToConfirm = null }) { Text("CANCEL") } }
+                    )
+                }
+                if (gpsMessageVisible) {
+                    AlertDialog(
+                        onDismissRequest = { gpsMessageVisible = false },
+                        title = { Text("Customer GPS") },
+                        text = { Text(gpsMessage) },
+                        confirmButton = { TextButton(onClick = { gpsMessageVisible = false }) { Text("OK") } }
+                    )
                 }
                 viewingLead?.let { lead ->
                     val leadCalls = calls.filter { it.leadId == lead.leadId }.sortedByDescending { it.callAt }
