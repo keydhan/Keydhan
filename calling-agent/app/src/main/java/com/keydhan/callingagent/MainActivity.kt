@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import org.json.JSONObject
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val database by lazy { AppDatabase.get(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
