@@ -33,6 +33,11 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import org.json.JSONObject
 
+private fun formatCustomerName(value: String): String =
+    value.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" ") { word ->
+        word.lowercase().replaceFirstChar { it.titlecase() }
+    }
+
 class MainActivity : ComponentActivity() {
     private val database by lazy { AppDatabase.get(applicationContext) }
 
@@ -86,7 +91,7 @@ class MainActivity : ComponentActivity() {
                                     } else {
                                         updated++
                                         existing.copy(
-                                            customerName = incoming.customerName.ifBlank { existing.customerName },
+                                            customerName = formatCustomerName(incoming.customerName.ifBlank { existing.customerName }),
                                             mobile = incoming.mobile.ifBlank { existing.mobile },
                                             customerId = incoming.customerId.ifBlank { existing.customerId },
                                             address = incoming.address.ifBlank { existing.address },
@@ -633,14 +638,14 @@ private fun KeyDhanApp(
                                         }
                                         stageLeads.forEach { lead ->
                                             HorizontalDivider()
-                                            Text(lead.customerName, style = MaterialTheme.typography.titleSmall)
+                                            Text(formatCustomerName(lead.customerName), style = MaterialTheme.typography.titleSmall)
                                             Text("${lead.mobile} • ${lead.product} • ₹${"%,.0f".format(lead.loanAmount)}")
                                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                                 var showStages by remember(lead.leadId) { mutableStateOf(false) }
                                                 OutlinedButton(onClick = { showStages = true }) { Text("CHANGE STAGE") }
                                                 if (showStages) AlertDialog(
                                                     onDismissRequest = { showStages = false },
-                                                    title = { Text("Move " + lead.customerName) },
+                                                    title = { Text("Move " + formatCustomerName(lead.customerName)) },
                                                     text = { Column { stages.forEach { next -> TextButton(onClick = { onUpdateLead(lead.copy(status = next, updatedAt = System.currentTimeMillis())); showStages = false }) { Text(next) } } } },
                                                     confirmButton = { TextButton(onClick = { showStages = false }) { Text("CLOSE") } }
                                                 )
@@ -815,7 +820,7 @@ private fun KeyDhanApp(
                                 val cleanMobile = mobile.filter { it.isDigit() }
                                 if (customer.isNotBlank() && cleanMobile.length >= 10 && duplicateLead == null) {
                                     onSaveLead(LeadEntity(
-                                        leadId = UUID.randomUUID().toString(), customerName = customer.trim(),
+                                        leadId = UUID.randomUUID().toString(), customerName = formatCustomerName(customer),
                                         mobile = cleanMobile, product = product.trim(), status = "New",
                                         source = leadSource.trim(), priority = leadPriority.trim().ifBlank { "Warm" },
                                         loanAmount = loanAmountText.replace(",", "").toDoubleOrNull() ?: 0.0,
@@ -939,7 +944,7 @@ private fun KeyDhanApp(
                                 val lead = leads.firstOrNull { it.leadId == call.leadId }
                                 Card(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Text(lead?.customerName ?: "Lead", style = MaterialTheme.typography.titleMedium)
+                                        Text(lead?.customerName?.let(::formatCustomerName) ?: "Lead", style = MaterialTheme.typography.titleMedium)
                                         Text(lead?.mobile.orEmpty())
                                         Text("Existing outcome: ${call.outcome.ifBlank { "Not set" }}")
                                         Text("Suggested: ${assessment.category} (${assessment.confidence})")
@@ -958,7 +963,7 @@ private fun KeyDhanApp(
                                 val lead = leads.firstOrNull { it.leadId == call.leadId }
                                 Card(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Text(lead?.customerName ?: "Lead no longer available", style = MaterialTheme.typography.titleMedium)
+                                        Text(lead?.customerName?.let(::formatCustomerName) ?: "Lead no longer available", style = MaterialTheme.typography.titleMedium)
                                         Text(lead?.mobile ?: "")
                                         Text("${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(call.callAt))}")
                                         Text("Outcome: ${call.outcome.ifBlank { "Not updated" }}")
@@ -1166,7 +1171,7 @@ private fun KeyDhanApp(
                     AlertDialog(
                         onDismissRequest = { gpsLeadToConfirm = null },
                         title = { Text("Fetch Customer Location") },
-                        text = { Text("Are you currently at ${lead.customerName}'s location? If you are there, tap OK to capture this phone's current GPS coordinates and save them to this lead.") },
+                        text = { Text("Are you currently at ${formatCustomerName(lead.customerName)}'s location? If you are there, tap OK to capture this phone's current GPS coordinates and save them to this lead.") },
                         confirmButton = {
                             TextButton(onClick = {
                                 val fine = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -1334,7 +1339,7 @@ private fun KeyDhanApp(
                                 ) {
                                     Text("LEAD MANAGEMENT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                     Text("Update Lead", style = MaterialTheme.typography.headlineSmall)
-                                    Text("${lead.customerName} • ${lead.mobile}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("${formatCustomerName(lead.customerName)} • ${lead.mobile}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Column(
                                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
