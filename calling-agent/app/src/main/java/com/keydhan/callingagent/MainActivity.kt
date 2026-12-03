@@ -174,6 +174,7 @@ private fun KeyDhanApp(
     val drawerScope = rememberCoroutineScope()
     var dashboardFilter by remember { mutableStateOf("All") }
     var search by remember { mutableStateOf("") }
+    var leadPriorityFilter by remember { mutableStateOf("All") }
     var mobile by remember { mutableStateOf("") }
     var customer by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("Personal Loan") }
@@ -548,10 +549,21 @@ private fun KeyDhanApp(
                         Text(reply)
                     }
                     else -> {
-                        OutlinedTextField(search, { search = it }, label = { Text("Search name or mobile") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(search, { search = it }, label = { Text("Search name, mobile, product, city or PIN") }, modifier = Modifier.fillMaxWidth())
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("All", "Hot", "Warm", "Cold").forEach { priority ->
+                                FilterChip(selected = leadPriorityFilter == priority, onClick = { leadPriorityFilter = priority }, label = { Text(priority) })
+                            }
+                        }
+                        val query = search.trim()
+                        val visibleLeads = leads.filter { lead ->
+                            (leadPriorityFilter == "All" || lead.priority.equals(leadPriorityFilter, true)) &&
+                            (query.isBlank() || listOf(lead.customerName, lead.mobile, lead.product, lead.city, lead.state, lead.pinCode, lead.status).any { it.contains(query, true) })
+                        }
+                        Text("Showing ${visibleLeads.size} of ${leads.size} leads")
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(
-                                leads.filter { it.customerName.contains(search, true) || it.mobile.contains(search) },
+                                visibleLeads,
                                 key = { it.leadId }
                             ) { lead ->
                                 Card(Modifier.fillMaxWidth()) {
