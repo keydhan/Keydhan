@@ -311,6 +311,8 @@ private fun KeyDhanApp(
     var followUpLead by remember { mutableStateOf<LeadEntity?>(null) }
     var priorityMenuExpanded by remember { mutableStateOf(false) }
     var statusMenuExpanded by remember { mutableStateOf(false) }
+    var priorityTargetLead by remember { mutableStateOf<LeadEntity?>(null) }
+    var statusTargetLead by remember { mutableStateOf<LeadEntity?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var gpsLeadToConfirm by remember { mutableStateOf<LeadEntity?>(null) }
@@ -1077,11 +1079,16 @@ private fun KeyDhanApp(
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFFF5F7FC))
                                             Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelMedium, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
-                                            Text("● ${lead.priority.uppercase()}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = when (lead.priority.lowercase()) {
-                                                "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
-                                                "cold" -> androidx.compose.ui.graphics.Color(0xFF82C7FF)
-                                                else -> androidx.compose.ui.graphics.Color(0xFFE4C56A)
-                                            })
+                                            Box {
+                                                Text("● ${lead.priority.uppercase()}", modifier = Modifier.clickable { priorityTargetLead = lead; priorityMenuExpanded = true }, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = when (lead.priority.lowercase()) {
+                                                    "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
+                                                    "cold" -> androidx.compose.ui.graphics.Color(0xFF82C7FF)
+                                                    else -> androidx.compose.ui.graphics.Color(0xFFE4C56A)
+                                                })
+                                                DropdownMenu(expanded = priorityMenuExpanded && priorityTargetLead?.leadId == lead.leadId, onDismissRequest = { priorityMenuExpanded = false; priorityTargetLead = null }) {
+                                                    listOf("Hot", "Warm", "Cold").forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { onUpdateLead(lead.copy(priority = option)); priorityMenuExpanded = false; priorityTargetLead = null }) }
+                                                }
+                                            }
                                         }
                                         // Loan amount, product, four quick actions, then NEW/status.
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1147,7 +1154,12 @@ private fun KeyDhanApp(
                                             ) {
                                                 Icon(Icons.Default.GpsFixed, contentDescription = "Capture GPS location", tint = androidx.compose.ui.graphics.Color(0xFF4285F4), modifier = Modifier.size(23.dp))
                                             }
-                                            Text(lead.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
+                                            Box {
+                                                Text(lead.status.uppercase(), modifier = Modifier.clickable { statusTargetLead = lead; statusMenuExpanded = true }, style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
+                                                DropdownMenu(expanded = statusMenuExpanded && statusTargetLead?.leadId == lead.leadId, onDismissRequest = { statusMenuExpanded = false; statusTargetLead = null }) {
+                                                    listOf("New", "Attempted", "Connected", "Interested", "Follow-up", "Documents Pending", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Converted", "Not Interested").forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { onUpdateLead(lead.copy(status = option)); statusMenuExpanded = false; statusTargetLead = null }) }
+                                                }
+                                            }
                                         }
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) androidx.compose.ui.graphics.Color(0xFFE4C56A) else androidx.compose.ui.graphics.Color(0xFFAAB8CC))
@@ -1184,36 +1196,26 @@ private fun KeyDhanApp(
                     key(editFollowUpAt) {
                         val pickerState = rememberDatePickerState(initialSelectedDateMillis = editFollowUpAt ?: System.currentTimeMillis())
                         DatePickerDialog(
-                            onDismissRequest = { showFollowUpPicker = false },
-                            confirmButton = { TextButton(onClick = {
-                                val selectedMillis = pickerState.selectedDateMillis
-                                showFollowUpPicker = false
-                                if (selectedMillis != null) {
-                                    val dateCal = java.util.Calendar.getInstance().apply {
-                                        timeInMillis = selectedMillis
-                                        val oldCal = java.util.Calendar.getInstance().apply { timeInMillis = editFollowUpAt ?: System.currentTimeMillis() }
-                                        set(java.util.Calendar.HOUR_OF_DAY, oldCal.get(java.util.Calendar.HOUR_OF_DAY))
-                                        set(java.util.Calendar.MINUTE, oldCal.get(java.util.Calendar.MINUTE))
-                                        set(java.util.Calendar.SECOND, 0)
-                                        set(java.util.Calendar.MILLISECOND, 0)
+                            onDismissRequest = { showFollowUpPicker = false; followUpLead = null },
+                            confirmButton = {
+                                TextButton(onClick = {
+                                    val selectedMillis = pickerState.selectedDateMillis
+                                    showFollowUpPicker = false
+                                    if (selectedMillis != null) {
+                                        val dateOnly = java.util.Calendar.getInstance().apply {
+                                            timeInMillis = selectedMillis
+                                            set(java.util.Calendar.HOUR_OF_DAY, 0)
+                                            set(java.util.Calendar.MINUTE, 0)
+                                            set(java.util.Calendar.SECOND, 0)
+                                            set(java.util.Calendar.MILLISECOND, 0)
+                                        }.timeInMillis
+                                        followUpLead?.let { target ->
+                                            onUpdateLead(target.copy(followUpAt = dateOnly))
+                                            followUpLead = null
+                                        }
                                     }
-                                    TimePickerDialog(
-                                        context,
-                                        { _, hour, minute ->
-                                            dateCal.set(java.util.Calendar.HOUR_OF_DAY, hour)
-                                            dateCal.set(java.util.Calendar.MINUTE, minute)
-                                            editFollowUpAt = dateCal.timeInMillis
-                                            followUpLead?.let { target ->
-                                                onUpdateLead(target.copy(followUpAt = dateCal.timeInMillis))
-                                                followUpLead = null
-                                            }
-                                        },
-                                        dateCal.get(java.util.Calendar.HOUR_OF_DAY),
-                                        dateCal.get(java.util.Calendar.MINUTE),
-                                        false
-                                    ).show()
-                                }
-                            }) { Text("NEXT: SET TIME") } },
+                                }) { Text("SAVE DATE") }
+                            },
                             dismissButton = { TextButton(onClick = { showFollowUpPicker = false; followUpLead = null }) { Text("CANCEL") } }
                         ) { DatePicker(state = pickerState) }
                     }
