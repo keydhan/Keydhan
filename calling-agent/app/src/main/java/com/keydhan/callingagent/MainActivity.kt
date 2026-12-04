@@ -41,6 +41,31 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import org.json.JSONObject
 
+private fun birthdayAlert(dob: String): String {
+    val birthDate = runCatching {
+        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).apply { isLenient = false }.parse(dob.trim())
+    }.getOrNull() ?: return ""
+    val today = java.util.Calendar.getInstance()
+    val birthday = java.util.Calendar.getInstance().apply {
+        time = birthDate
+        set(java.util.Calendar.YEAR, today.get(java.util.Calendar.YEAR))
+        set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }
+    val todayDate = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    }
+    if (birthday.before(todayDate)) birthday.add(java.util.Calendar.YEAR, 1)
+    val days = ((birthday.timeInMillis - todayDate.timeInMillis) / 86400000L).toInt()
+    return when (days) {
+        0 -> "🎂 Birthday Today"
+        1 -> "🎂 Birthday Tomorrow"
+        in 2..7 -> "🎂 Birthday This Week"
+        else -> ""
+    }
+}
+
 private fun formatCustomerName(value: String): String =
     value.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" ") { word ->
         word.lowercase().replaceFirstChar { it.titlecase() }
@@ -294,6 +319,7 @@ private fun KeyDhanApp(
     var editingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var viewingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editName by remember { mutableStateOf("") }
+    var editDob by remember { mutableStateOf("") }
     var editMobile by remember { mutableStateOf("") }
     var editRemarks by remember { mutableStateOf("") }
     var editCustomerId by remember { mutableStateOf("") }
@@ -1106,6 +1132,20 @@ private fun KeyDhanApp(
                                                 Icon(Icons.Default.Share, contentDescription = "Share customer lead", tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(19.dp))
                                             }
                                             Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.weight(1f), color = androidx.compose.ui.graphics.Color(0xFFF5F7FC))
+                                            val dob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")
+                                            val birthdayNotice = birthdayAlert(dob)
+                                            if (birthdayNotice.isNotBlank()) {
+                                                Text(birthdayNotice, style = MaterialTheme.typography.labelSmall,
+                                                    color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1,
+                                                    modifier = Modifier.clickable {
+                                                        val message = "Dear ${lead.customerName}, wishing you a very Happy Birthday! 🎂🎉 Best wishes from KeyDhan."
+                                                        val send = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${lead.mobile}")).apply {
+                                                            setPackage("com.whatsapp")
+                                                            putExtra("sms_body", message)
+                                                        }
+                                                        runCatching { context.startActivity(send) }
+                                                    })
+                                            }
                                             Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelMedium, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
                                             Box {
                                                 Text("● ${lead.priority.uppercase()}", modifier = Modifier.clickable { priorityTargetLead = lead; priorityMenuExpanded = true }, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = when (lead.priority.lowercase()) {
@@ -1199,7 +1239,7 @@ private fun KeyDhanApp(
                                                 Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                             }
                                             TextButton(onClick = {
-                                                editName = lead.customerName; editMobile = lead.mobile
+                                                editName = lead.customerName; editDob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault(""); editMobile = lead.mobile
                                                 editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                                 editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                                 editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
@@ -1428,6 +1468,7 @@ private fun KeyDhanApp(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     OutlinedTextField(editName, { editName = it }, label = { Text("Customer Name") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editDob, { editDob = it.filter { ch -> ch.isDigit() || ch == '/' }.take(10) }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
                                     OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).takeLast(10) }, label = { Text("Mobile Number") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
@@ -1469,6 +1510,7 @@ private fun KeyDhanApp(
                                         onClick = {
                                             onUpdateLead(lead.copy(
                                                 customerName = formatCustomerName(editName), mobile = editMobile.trim(),
+                                                customFields = runCatching { JSONObject(lead.customFields).put("DOB", editDob.trim()).toString() }.getOrDefault(lead.customFields),
                                                 status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
                                                 followUpAt = editFollowUpAt, address = editAddress.trim(),
                                                 source = editSource.trim(), ownerId = editOwner.trim(),
