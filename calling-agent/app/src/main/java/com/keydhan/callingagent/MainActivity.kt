@@ -1139,11 +1139,32 @@ private fun KeyDhanApp(
                                                     color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1,
                                                     modifier = Modifier.clickable {
                                                         val message = "Dear ${lead.customerName}, wishing you a very Happy Birthday! 🎂🎉 Best wishes from KeyDhan."
-                                                        val send = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${lead.mobile}")).apply {
-                                                            setPackage("com.whatsapp")
-                                                            putExtra("sms_body", message)
-                                                        }
-                                                        runCatching { context.startActivity(send) }
+                                                        val phone = lead.mobile.filter(Char::isDigit)
+                                                        val uri = Uri.parse("https://wa.me/$phone?text=" + Uri.encode(message))
+                                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                                                    })
+                                            } else if (dob.isBlank()) {
+                                                Text("＋ Add DOB", style = MaterialTheme.typography.labelSmall,
+                                                    color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1,
+                                                    modifier = Modifier.clickable {
+                                                        editName = lead.customerName
+                                                        editDob = ""
+                                                        editMobile = lead.mobile
+                                                        editRemarks = lead.remarks
+                                                        editStatus = lead.status
+                                                        editFollowUpAt = lead.followUpAt
+                                                        editCustomerId = lead.customerId
+                                                        editAddress = lead.address
+                                                        editSource = lead.source
+                                                        editOwner = lead.ownerId
+                                                        editPriority = lead.priority
+                                                        editLoanAmount = lead.loanAmount.toString()
+                                                        editBusinessType = lead.businessType
+                                                        editBusinessVintage = lead.businessVintageMonths.toString()
+                                                        editCity = lead.city
+                                                        editState = lead.state
+                                                        editPinCode = lead.pinCode
+                                                        editingLead = lead
                                                     })
                                             }
                                             Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelMedium, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
@@ -1413,7 +1434,7 @@ private fun KeyDhanApp(
                                     Button(
                                         onClick = {
                                             viewingLead = null
-                                            editName = lead.customerName; editMobile = lead.mobile
+                                            editName = lead.customerName; editDob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault(""); editMobile = lead.mobile
                                             editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                             editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                             editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
