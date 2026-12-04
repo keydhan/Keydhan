@@ -1135,8 +1135,41 @@ private fun KeyDhanApp(
                                             val dob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("").trim()
                                             val birthdayNotice = birthdayAlert(dob)
                                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1,
-                                                    color = androidx.compose.ui.graphics.Color(0xFFF5F7FC))
+                                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                                                        color = androidx.compose.ui.graphics.Color(0xFFF5F7FC), modifier = Modifier.weight(1f, fill = false))
+                                                    if (dob.isBlank()) {
+                                                        Row(
+                                                            modifier = Modifier.clickable {
+                                                                editName = lead.customerName
+                                                                editDob = ""
+                                                                editMobile = lead.mobile
+                                                                editRemarks = lead.remarks
+                                                                editStatus = lead.status
+                                                                editFollowUpAt = lead.followUpAt
+                                                                editCustomerId = lead.customerId
+                                                                editAddress = lead.address
+                                                                editSource = lead.source
+                                                                editOwner = lead.ownerId
+                                                                editPriority = lead.priority
+                                                                editLoanAmount = lead.loanAmount.toString()
+                                                                editBusinessType = lead.businessType
+                                                                editBusinessVintage = lead.businessVintageMonths.toString()
+                                                                editCity = lead.city
+                                                                editState = lead.state
+                                                                editPinCode = lead.pinCode
+                                                                editingLead = lead
+                                                            },
+                                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                        ) {
+                                                            Icon(Icons.Default.CalendarMonth, contentDescription = "Add DOB",
+                                                                tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(16.dp))
+                                                            Text("Add DOB", style = MaterialTheme.typography.labelSmall,
+                                                                color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
+                                                        }
+                                                    }
+                                                }
                                                 if (birthdayNotice.isNotBlank()) {
                                                     Text(birthdayNotice, style = MaterialTheme.typography.labelSmall,
                                                         color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1,
@@ -1146,36 +1179,6 @@ private fun KeyDhanApp(
                                                             val uri = Uri.parse("https://wa.me/$phone?text=" + Uri.encode(message))
                                                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                                                         })
-                                                } else if (dob.isBlank()) {
-                                                    Row(
-                                                        modifier = Modifier.clickable {
-                                                            editName = lead.customerName
-                                                            editDob = ""
-                                                            editMobile = lead.mobile
-                                                            editRemarks = lead.remarks
-                                                            editStatus = lead.status
-                                                            editFollowUpAt = lead.followUpAt
-                                                            editCustomerId = lead.customerId
-                                                            editAddress = lead.address
-                                                            editSource = lead.source
-                                                            editOwner = lead.ownerId
-                                                            editPriority = lead.priority
-                                                            editLoanAmount = lead.loanAmount.toString()
-                                                            editBusinessType = lead.businessType
-                                                            editBusinessVintage = lead.businessVintageMonths.toString()
-                                                            editCity = lead.city
-                                                            editState = lead.state
-                                                            editPinCode = lead.pinCode
-                                                            editingLead = lead
-                                                        },
-                                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                                    ) {
-                                                        Icon(Icons.Default.CalendarMonth, contentDescription = "Add date of birth",
-                                                            tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(16.dp))
-                                                        Text("Add DOB", style = MaterialTheme.typography.labelSmall,
-                                                            color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
-                                                    }
                                                 }
                                             }
                                             Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelMedium, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
