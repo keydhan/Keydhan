@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.lifecycleScope
 import com.keydhan.callingagent.data.AppDatabase
 import com.keydhan.callingagent.data.ExcelCrm
@@ -1513,7 +1516,7 @@ private fun KeyDhanApp(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     OutlinedTextField(editName, { editName = it }, label = { Text("Customer Name") }, modifier = Modifier.fillMaxWidth())
-                                    OutlinedTextField(editDob, { editDob = formatDobInput(it) }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
+                                    OutlinedTextField(editDob, { editDob = formatDobInput(it) }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
                                     OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).takeLast(10) }, label = { Text("Mobile Number") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
