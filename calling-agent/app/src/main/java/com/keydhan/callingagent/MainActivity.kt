@@ -42,6 +42,16 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import org.json.JSONObject
 
+private fun formatDobInput(value: String): String {
+    val digits = value.filter(Char::isDigit).take(8)
+    return buildString {
+        digits.forEachIndexed { index, char ->
+            if (index == 2 || index == 4) append('/')
+            append(char)
+        }
+    }
+}
+
 private fun birthdayAlert(dob: String): String {
     val birthDate = runCatching {
         java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).apply { isLenient = false }.parse(dob.trim())
@@ -1274,7 +1284,7 @@ private fun KeyDhanApp(
                                                 Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                             }
                                             TextButton(onClick = {
-                                                editName = lead.customerName; editDob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault(""); editMobile = lead.mobile
+                                                editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editMobile = lead.mobile
                                                 editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                                 editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                                 editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
@@ -1503,7 +1513,7 @@ private fun KeyDhanApp(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     OutlinedTextField(editName, { editName = it }, label = { Text("Customer Name") }, modifier = Modifier.fillMaxWidth())
-                                    OutlinedTextField(editDob, { editDob = it.filter { ch -> ch.isDigit() || ch == '/' }.take(10) }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
+                                    OutlinedTextField(editDob, { editDob = formatDobInput(it) }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
                                     OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).takeLast(10) }, label = { Text("Mobile Number") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
@@ -1545,7 +1555,7 @@ private fun KeyDhanApp(
                                         onClick = {
                                             onUpdateLead(lead.copy(
                                                 customerName = formatCustomerName(editName), mobile = editMobile.trim(),
-                                                customFields = runCatching { JSONObject(lead.customFields).put("DOB", editDob.trim()).toString() }.getOrDefault(lead.customFields),
+                                                customFields = runCatching { JSONObject(lead.customFields).put("DOB", formatDobInput(editDob).takeIf { it.length == 10 } ?: editDob.trim()).toString() }.getOrDefault(lead.customFields),
                                                 status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
                                                 followUpAt = editFollowUpAt, address = editAddress.trim(),
                                                 source = editSource.trim(), ownerId = editOwner.trim(),
