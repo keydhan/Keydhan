@@ -1163,7 +1163,7 @@ private fun KeyDhanApp(
                                             IconButton(
                                                 onClick = {
                                                     val shareText = buildString {
-                                                        appendLine("✨ *KeyDhan™*")
+                                                        appendLine("✨ 🟡 *KeyDhan™*")
                                                         appendLine("*CUSTOMER LEAD SUMMARY*")
                                                         appendLine("━━━━━━━━━━━━━━━━━━━━")
                                                         appendLine()
