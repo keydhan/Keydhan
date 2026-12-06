@@ -1203,7 +1203,7 @@ private fun KeyDhanApp(
                                                         }
                                                         appendLine()
                                                         appendLine("━━━━━━━━━━━━")
-                                                        appendLine("_Shared securely via KeyDhan™ Calling Agent_")
+                                                        appendLine("_Shared via KeyDhan™_")
                                                     }
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                                         type = "text/plain"
