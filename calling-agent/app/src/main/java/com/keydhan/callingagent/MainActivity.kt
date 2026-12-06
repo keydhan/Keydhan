@@ -863,7 +863,7 @@ private fun KeyDhanApp(
                         Text("🔒 Customer details are saved in this app's local database on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
 
                         OutlinedTextField(customer, { customer = it }, label = { Text("Customer name *") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(mobile, { mobile = it.filter { ch -> ch.isDigit() || ch == '+' }.take(15) }, label = { Text("Mobile number *") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(mobile, { mobile = it.filter(Char::isDigit).take(10) }, label = { Text("Mobile number *") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                         val mobileKey = mobile.filter(Char::isDigit)
                         val duplicateLead = leads.firstOrNull { mobileKey.length == 10 && it.mobile.filter { ch -> ch.isDigit() }.takeLast(10) == mobileKey }
                         if (duplicateLead != null) {
