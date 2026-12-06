@@ -68,26 +68,22 @@ private fun formattedDobValue(input: TextFieldValue): TextFieldValue {
 }
 
 private fun birthdayAlert(dob: String): String {
-    val birthDate = runCatching {
-        java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US).apply { isLenient = false }.parse(dob.trim())
-    }.getOrNull() ?: return ""
-    val today = java.util.Calendar.getInstance()
-    val birthday = java.util.Calendar.getInstance().apply {
-        time = birthDate
-        set(java.util.Calendar.YEAR, today.get(java.util.Calendar.YEAR))
-        set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
-        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    val parts = dob.trim().split("/")
+    if (parts.size != 3) return ""
+    val day = parts[0].toIntOrNull() ?: return ""
+    val month = parts[1].toIntOrNull() ?: return ""
+    val year = parts[2].toIntOrNull() ?: return ""
+    val birthDate = runCatching { java.time.LocalDate.of(year, month, day) }.getOrNull() ?: return ""
+    val today = java.time.LocalDate.now()
+    var nextBirthday = runCatching { birthDate.withYear(today.year) }.getOrElse {
+        java.time.LocalDate.of(today.year, 2, 28)
     }
-    val todayDate = java.util.Calendar.getInstance().apply {
-        set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
-        set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+    if (nextBirthday.isBefore(today)) nextBirthday = runCatching { birthDate.withYear(today.year + 1) }.getOrElse {
+        java.time.LocalDate.of(today.year + 1, 2, 28)
     }
-    if (birthday.before(todayDate)) birthday.add(java.util.Calendar.YEAR, 1)
-    val days = ((birthday.timeInMillis - todayDate.timeInMillis) / 86400000L).toInt()
-    return when (days) {
-        0 -> "🎂 Birthday Today"
-        1 -> "🎂 Birthday Tomorrow"
-        in 2..7 -> "🎂 Birthday This Week"
+    return when (java.time.temporal.ChronoUnit.DAYS.between(today, nextBirthday)) {
+        0L -> "🎂 Birthday Today"
+        1L -> "🎂 Birthday Tomorrow"
         else -> ""
     }
 }
@@ -868,7 +864,7 @@ private fun KeyDhanApp(
 
                         OutlinedTextField(customer, { customer = it }, label = { Text("Customer name *") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(mobile, { mobile = it.filter { ch -> ch.isDigit() || ch == '+' }.take(15) }, label = { Text("Mobile number *") }, modifier = Modifier.fillMaxWidth())
-                        val mobileKey = mobile.filter { it.isDigit() }.takeLast(10)
+                        val mobileKey = mobile.filter(Char::isDigit)
                         val duplicateLead = leads.firstOrNull { mobileKey.length == 10 && it.mobile.filter { ch -> ch.isDigit() }.takeLast(10) == mobileKey }
                         if (duplicateLead != null) {
                             Text("Duplicate mobile: already saved for ${duplicateLead.customerName}. Open existing lead.", color = MaterialTheme.colorScheme.error)
@@ -886,7 +882,7 @@ private fun KeyDhanApp(
                         Button(
                             onClick = {
                                 val cleanMobile = mobile.filter { it.isDigit() }
-                                if (customer.isNotBlank() && cleanMobile.length >= 10 && duplicateLead == null) {
+                                if (customer.isNotBlank() && cleanMobile.length == 10 && duplicateLead == null) {
                                     onSaveLead(LeadEntity(
                                         leadId = UUID.randomUUID().toString(), customerName = formatCustomerName(customer),
                                         mobile = cleanMobile, product = product.trim(), status = "New",
@@ -1054,7 +1050,7 @@ private fun KeyDhanApp(
                         Text(reply)
                     }
                     else -> {
-                        OutlinedTextField(search, { search = it }, label = { Text("Search name, mobile, product, city or PIN") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(search, { search = it }, placeholder = { Text("Search name, mobile, city or PIN") }, singleLine = true, modifier = Modifier.fillMaxWidth().height(58.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("All", "Hot", "Warm", "Cold").forEach { priority ->
                                 FilterChip(selected = leadPriorityFilter == priority, onClick = { leadPriorityFilter = priority }, label = { Text(priority) })
@@ -1531,7 +1527,7 @@ private fun KeyDhanApp(
                                 ) {
                                     OutlinedTextField(editName, { editName = it }, label = { Text("Customer Name") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(value = editDobValue, onValueChange = { value -> val formatted = formattedDobValue(value); editDobValue = formatted; editDob = formatted.text }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
-                                    OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).takeLast(10) }, label = { Text("Mobile Number") }, modifier = Modifier.fillMaxWidth())
+                                    OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).take(10) }, label = { Text("Mobile Number (10 digits)") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                                     OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editOwner, { editOwner = it }, label = { Text("Lead Owner / Employee ID") }, modifier = Modifier.fillMaxWidth())
@@ -1568,10 +1564,13 @@ private fun KeyDhanApp(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     OutlinedButton(onClick = { editingLead = null }, modifier = Modifier.weight(1f)) { Text("CANCEL") }
+                                    if (editMobile.filter(Char::isDigit).length != 10) {
+                                        Text("Mobile number must be exactly 10 digits.", color = MaterialTheme.colorScheme.error)
+                                    }
                                     Button(
                                         onClick = {
                                             onUpdateLead(lead.copy(
-                                                customerName = formatCustomerName(editName), mobile = editMobile.trim(),
+                                                customerName = formatCustomerName(editName), mobile = editMobile.filter(Char::isDigit),
                                                 customFields = runCatching { JSONObject(lead.customFields).put("DOB", formatDobInput(editDob).takeIf { it.length == 10 } ?: editDob.trim()).toString() }.getOrDefault(lead.customFields),
                                                 status = editStatus.trim().ifBlank { "New" }, remarks = editRemarks.trim(),
                                                 followUpAt = editFollowUpAt, address = editAddress.trim(),
@@ -1584,6 +1583,7 @@ private fun KeyDhanApp(
                                             ))
                                             editingLead = null
                                         },
+                                        enabled = editMobile.filter(Char::isDigit).length == 10,
                                         modifier = Modifier.weight(1.25f)
                                     ) { Text("SAVE UPDATE") }
                                 }
