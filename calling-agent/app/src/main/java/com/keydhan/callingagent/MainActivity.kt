@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.lifecycleScope
@@ -53,6 +55,16 @@ private fun formatDobInput(value: String): String {
             append(char)
         }
     }
+}
+
+private fun formattedDobValue(input: TextFieldValue): TextFieldValue {
+    val digits = input.text.filter(Char::isDigit).take(8)
+    val formatted = formatDobInput(digits)
+    val digitsBeforeCursor = input.text.take(input.selection.start.coerceIn(0, input.text.length)).count(Char::isDigit)
+    val cursor = (digitsBeforeCursor +
+        if (digitsBeforeCursor >= 2) 1 else 0 +
+        if (digitsBeforeCursor >= 4) 1 else 0).coerceIn(0, formatted.length)
+    return TextFieldValue(formatted, selection = TextRange(cursor))
 }
 
 private fun birthdayAlert(dob: String): String {
@@ -334,6 +346,7 @@ private fun KeyDhanApp(
     var viewingLead by remember { mutableStateOf<LeadEntity?>(null) }
     var editName by remember { mutableStateOf("") }
     var editDob by remember { mutableStateOf("") }
+    var editDobValue by remember { mutableStateOf(TextFieldValue("")) }
     var editMobile by remember { mutableStateOf("") }
     var editRemarks by remember { mutableStateOf("") }
     var editCustomerId by remember { mutableStateOf("") }
@@ -1156,6 +1169,7 @@ private fun KeyDhanApp(
                                                             modifier = Modifier.clickable {
                                                                 editName = lead.customerName
                                                                 editDob = ""
+                                                                editDobValue = TextFieldValue("")
                                                                 editMobile = lead.mobile
                                                                 editRemarks = lead.remarks
                                                                 editStatus = lead.status
@@ -1287,7 +1301,7 @@ private fun KeyDhanApp(
                                                 Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
                                             }
                                             TextButton(onClick = {
-                                                editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editMobile = lead.mobile
+                                                editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editDobValue = TextFieldValue(editDob, selection = TextRange(editDob.length)); editMobile = lead.mobile
                                                 editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                                 editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                                 editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
@@ -1461,7 +1475,7 @@ private fun KeyDhanApp(
                                     Button(
                                         onClick = {
                                             viewingLead = null
-                                            editName = lead.customerName; editDob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault(""); editMobile = lead.mobile
+                                            editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editDobValue = TextFieldValue(editDob, selection = TextRange(editDob.length)); editMobile = lead.mobile
                                             editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
                                             editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
                                             editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
@@ -1516,7 +1530,7 @@ private fun KeyDhanApp(
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     OutlinedTextField(editName, { editName = it }, label = { Text("Customer Name") }, modifier = Modifier.fillMaxWidth())
-                                    OutlinedTextField(editDob, { editDob = formatDobInput(it) }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
+                                    OutlinedTextField(value = editDobValue, onValueChange = { value -> val formatted = formattedDobValue(value); editDobValue = formatted; editDob = formatted.text }, label = { Text("Date of Birth (DD/MM/YYYY)") }, placeholder = { Text("DD/MM/YYYY") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), supportingText = { Text("Birthday alerts: Today, Tomorrow and This Week") })
                                     OutlinedTextField(editMobile, { editMobile = it.filter(Char::isDigit).takeLast(10) }, label = { Text("Mobile Number") }, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editAddress, { editAddress = it }, label = { Text("Address (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
                                     OutlinedTextField(editSource, { editSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
