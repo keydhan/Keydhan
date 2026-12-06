@@ -1251,9 +1251,9 @@ private fun KeyDhanApp(
                                                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                                                             horizontalArrangement = Arrangement.spacedBy(3.dp)
                                                         ) {
-                                                            Icon(Icons.Default.CalendarMonth, contentDescription = "Add DOB",
+                                                            Icon(Icons.Default.CalendarMonth, contentDescription = "DOB",
                                                                 tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(16.dp))
-                                                            Text("Add DOB", style = MaterialTheme.typography.labelSmall,
+                                                            Text("DOB", style = MaterialTheme.typography.labelSmall,
                                                                 color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
                                                         }
                                                     }
@@ -1269,7 +1269,7 @@ private fun KeyDhanApp(
                                                         })
                                                 }
                                             }
-                                            Text("☎ XXX XXX ${cleanMobile.takeLast(4)}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
+                                            Text("☎ ${cleanMobile.takeLast(4)}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
                                             Box {
                                                 val priorityColor = when (lead.priority.lowercase()) {
                                                     "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
