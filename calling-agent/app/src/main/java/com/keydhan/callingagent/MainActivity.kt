@@ -387,8 +387,10 @@ private fun KeyDhanApp(
     var followUpLead by remember { mutableStateOf<LeadEntity?>(null) }
     var priorityMenuExpanded by remember { mutableStateOf(false) }
     var statusMenuExpanded by remember { mutableStateOf(false) }
+    var productMenuExpanded by remember { mutableStateOf(false) }
     var priorityTargetLead by remember { mutableStateOf<LeadEntity?>(null) }
     var statusTargetLead by remember { mutableStateOf<LeadEntity?>(null) }
+    var productTargetLead by remember { mutableStateOf<LeadEntity?>(null) }
     var showFollowUpPicker by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var gpsLeadToConfirm by remember { mutableStateOf<LeadEntity?>(null) }
@@ -1282,7 +1284,30 @@ private fun KeyDhanApp(
                                         // Loan amount, product, four quick actions, then NEW/status.
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                             Text(amountLabel, style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978), maxLines = 1)
-                                            Text(lead.product, style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xFFC5D0E2), maxLines = 1, modifier = Modifier.weight(1f))
+                                            Box(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = lead.product + " ▾",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = androidx.compose.ui.graphics.Color(0xFFC5D0E2),
+                                                    maxLines = 1,
+                                                    modifier = Modifier.clickable { productTargetLead = lead; productMenuExpanded = true }
+                                                )
+                                                DropdownMenu(
+                                                    expanded = productMenuExpanded && productTargetLead?.leadId == lead.leadId,
+                                                    onDismissRequest = { productMenuExpanded = false; productTargetLead = null }
+                                                ) {
+                                                    listOf("Personal Loan", "Business Loan", "Loan Against Property (LAP)", "Home Loan", "Real Estate", "PAN", "GST Registration", "MSME / Udyam Registration", "Trademark Registration").forEach { option ->
+                                                        DropdownMenuItem(
+                                                            text = { Text(option) },
+                                                            onClick = {
+                                                                onUpdateLead(lead.copy(product = option))
+                                                                productMenuExpanded = false
+                                                                productTargetLead = null
+                                                            }
+                                                        )
+                                                    }
+                                                }
+                                            }
                                             val googlePhoneLogo = remember(context) {
                                                 runCatching {
                                                     context.packageManager.getApplicationIcon("com.google.android.dialer").toBitmap().asImageBitmap()
