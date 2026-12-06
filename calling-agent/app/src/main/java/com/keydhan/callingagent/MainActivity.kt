@@ -1170,16 +1170,16 @@ private fun KeyDhanApp(
                                                         appendLine("Loan Amount: ₹" + "%,.0f".format(lead.loanAmount))
                                                         appendLine("Priority: " + lead.priority)
                                                         appendLine("Status: " + lead.status)
+                                                        val hasSavedAddress = listOf(lead.address, lead.city, lead.state, lead.pinCode).any { it.isNotBlank() }
+                                                        if (lead.address.isNotBlank()) appendLine("Address: " + lead.address)
                                                         if (lead.city.isNotBlank()) appendLine("City: " + lead.city)
                                                         if (lead.state.isNotBlank()) appendLine("State: " + lead.state)
                                                         if (lead.pinCode.isNotBlank()) appendLine("PIN: " + lead.pinCode)
-                                                        if (lead.address.isNotBlank()) appendLine("Address: " + lead.address)
+                                                        if (hasSavedAddress) {
+                                                            appendLine("Address Map: https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(mapQuery))
+                                                        }
                                                         if (hasSavedGps) {
-                                                            appendLine("Customer Location: https://maps.google.com/?q=$savedLat,$savedLng")
-                                                        } else if (mapQuery.isNotBlank()) {
-                                                            appendLine("Customer Location: https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(mapQuery))
-                                                        } else {
-                                                            appendLine("Customer Location: Not available - please add address or fetch GPS location")
+                                                            appendLine("GPS Location: https://maps.google.com/?q=$savedLat,$savedLng")
                                                         }
                                                         if (lead.remarks.isNotBlank()) appendLine("Remarks: " + lead.remarks)
                                                     }
