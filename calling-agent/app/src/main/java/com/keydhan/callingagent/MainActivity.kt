@@ -1166,7 +1166,7 @@ private fun KeyDhanApp(
                                             IconButton(
                                                 onClick = {
                                                     val shareText = buildString {
-                                                        appendLine("✨ 🟡 *KeyDhanᵀᴹ*")
+                                                        appendLine("✨ 🟡 *KeyDhan™*")
                                                         appendLine("*CUSTOMER LEAD SUMMARY*")
                                                         appendLine("━━━━━━━━━━━━")
                                                         appendLine()
@@ -1206,7 +1206,7 @@ private fun KeyDhanApp(
                                                         }
                                                         appendLine()
                                                         appendLine("━━━━━━━━━━━━")
-                                                        appendLine("_Shared via KeyDhanᵀᴹ_")
+                                                        appendLine("_Shared via KeyDhan™_")
                                                     }
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                                         type = "text/plain"
