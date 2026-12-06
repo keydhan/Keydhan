@@ -1271,11 +1271,19 @@ private fun KeyDhanApp(
                                             }
                                             Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
                                             Box {
-                                                Text("● ${lead.priority.uppercase()}", modifier = Modifier.clickable { priorityTargetLead = lead; priorityMenuExpanded = true }, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = when (lead.priority.lowercase()) {
+                                                val priorityColor = when (lead.priority.lowercase()) {
                                                     "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
                                                     "cold" -> androidx.compose.ui.graphics.Color(0xFF82C7FF)
                                                     else -> androidx.compose.ui.graphics.Color(0xFFE4C56A)
-                                                })
+                                                }
+                                                androidx.compose.material3.Surface(
+                                                    onClick = { priorityTargetLead = lead; priorityMenuExpanded = true },
+                                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                                                    color = priorityColor.copy(alpha = 0.13f),
+                                                    border = androidx.compose.foundation.BorderStroke(0.7.dp, priorityColor.copy(alpha = 0.55f))
+                                                ) {
+                                                    Text("● ${lead.priority.uppercase()}", modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, color = priorityColor)
+                                                }
                                                 DropdownMenu(expanded = priorityMenuExpanded && priorityTargetLead?.leadId == lead.leadId, onDismissRequest = { priorityMenuExpanded = false; priorityTargetLead = null }) {
                                                     listOf("Hot", "Warm", "Cold").forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { onUpdateLead(lead.copy(priority = option)); priorityMenuExpanded = false; priorityTargetLead = null }) }
                                                 }
@@ -1369,7 +1377,14 @@ private fun KeyDhanApp(
                                                 Icon(Icons.Default.GpsFixed, contentDescription = "Capture GPS location", tint = androidx.compose.ui.graphics.Color(0xFF4285F4), modifier = Modifier.size(23.dp))
                                             }
                                             Box {
-                                                Text(lead.status.uppercase(), modifier = Modifier.clickable { statusTargetLead = lead; statusMenuExpanded = true }, style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
+                                                androidx.compose.material3.Surface(
+                                                    onClick = { statusTargetLead = lead; statusMenuExpanded = true },
+                                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                                                    color = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.12f),
+                                                    border = androidx.compose.foundation.BorderStroke(0.7.dp, androidx.compose.ui.graphics.Color(0x99E4C56A))
+                                                ) {
+                                                    Text(lead.status.uppercase(), modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), maxLines = 1)
+                                                }
                                                 DropdownMenu(expanded = statusMenuExpanded && statusTargetLead?.leadId == lead.leadId, onDismissRequest = { statusMenuExpanded = false; statusTargetLead = null }) {
                                                     listOf("New", "Attempted", "Connected", "Interested", "Follow-up", "Documents Pending", "Underwriting", "PD/FI", "Sanctioned", "Disbursed", "Converted", "Not Interested").forEach { option -> DropdownMenuItem(text = { Text(option) }, onClick = { onUpdateLead(lead.copy(status = option)); statusMenuExpanded = false; statusTargetLead = null }) }
                                                 }
@@ -1381,7 +1396,7 @@ private fun KeyDhanApp(
                                                 followUpLead = lead
                                                 editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
                                                 showFollowUpPicker = true
-                                            }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) {
+                                            }, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.10f)), contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
                                                 Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                             TextButton(onClick = {
@@ -1392,7 +1407,7 @@ private fun KeyDhanApp(
                                                 editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
                                                 editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
                                                 editingLead = lead
-                                            }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                                            }, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.10f)), contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
                                                 Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                             TextButton(onClick = { viewingLead = lead }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
