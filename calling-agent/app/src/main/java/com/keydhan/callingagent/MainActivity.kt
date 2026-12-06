@@ -62,8 +62,8 @@ private fun formattedDobValue(input: TextFieldValue): TextFieldValue {
     val formatted = formatDobInput(digits)
     val digitsBeforeCursor = input.text.take(input.selection.start.coerceIn(0, input.text.length)).count(Char::isDigit)
     val cursor = (digitsBeforeCursor +
-        if (digitsBeforeCursor >= 2) 1 else 0 +
-        if (digitsBeforeCursor >= 4) 1 else 0).coerceIn(0, formatted.length)
+        (if (digitsBeforeCursor >= 2) 1 else 0) +
+        (if (digitsBeforeCursor >= 4) 1 else 0)).coerceIn(0, formatted.length)
     return TextFieldValue(formatted, selection = TextRange(cursor))
 }
 
