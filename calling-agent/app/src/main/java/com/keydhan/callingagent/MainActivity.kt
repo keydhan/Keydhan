@@ -1163,25 +1163,40 @@ private fun KeyDhanApp(
                                             IconButton(
                                                 onClick = {
                                                     val shareText = buildString {
-                                                        appendLine("KEYDHAN - CUSTOMER LEAD")
+                                                        appendLine("*KEYDHAN™ | CUSTOMER LEAD DETAILS*")
+                                                        appendLine("━━━━━━━━━━━━━━━━━━━━")
+                                                        appendLine("*CUSTOMER INFORMATION*")
                                                         appendLine("Name: " + formatCustomerName(lead.customerName))
                                                         appendLine("Mobile: " + lead.mobile)
+                                                        appendLine()
+                                                        appendLine("*PRODUCT DETAILS*")
                                                         appendLine("Product: " + lead.product)
-                                                        appendLine("Loan Amount: ₹" + "%,.0f".format(lead.loanAmount))
+                                                        val formattedAmount = java.text.NumberFormat.getNumberInstance(java.util.Locale("en", "IN")).format(lead.loanAmount.toLong())
+                                                        appendLine("Loan Amount: ₹" + formattedAmount)
                                                         appendLine("Priority: " + lead.priority)
                                                         appendLine("Status: " + lead.status)
                                                         val hasSavedAddress = listOf(lead.address, lead.city, lead.state, lead.pinCode).any { it.isNotBlank() }
-                                                        if (lead.address.isNotBlank()) appendLine("Address: " + lead.address)
-                                                        if (lead.city.isNotBlank()) appendLine("City: " + lead.city)
-                                                        if (lead.state.isNotBlank()) appendLine("State: " + lead.state)
-                                                        if (lead.pinCode.isNotBlank()) appendLine("PIN: " + lead.pinCode)
-                                                        if (hasSavedAddress) {
-                                                            appendLine("Address Map: https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(mapQuery))
+                                                        if (hasSavedAddress || hasSavedGps) {
+                                                            appendLine()
+                                                            appendLine("*LOCATION DETAILS*")
+                                                            if (lead.address.isNotBlank()) appendLine("Address: " + lead.address)
+                                                            if (lead.city.isNotBlank()) appendLine("City: " + lead.city)
+                                                            if (lead.state.isNotBlank()) appendLine("State: " + lead.state)
+                                                            if (lead.pinCode.isNotBlank()) appendLine("PIN: " + lead.pinCode)
+                                                            if (hasSavedAddress) {
+                                                                appendLine("Address Map: https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(mapQuery))
+                                                            }
+                                                            if (hasSavedGps) {
+                                                                appendLine("GPS Location: https://maps.google.com/?q=$savedLat,$savedLng")
+                                                            }
                                                         }
-                                                        if (hasSavedGps) {
-                                                            appendLine("GPS Location: https://maps.google.com/?q=$savedLat,$savedLng")
+                                                        if (lead.remarks.isNotBlank()) {
+                                                            appendLine()
+                                                            appendLine("*REMARKS*")
+                                                            appendLine(lead.remarks)
                                                         }
-                                                        if (lead.remarks.isNotBlank()) appendLine("Remarks: " + lead.remarks)
+                                                        appendLine()
+                                                        appendLine("_Shared via KeyDhan™ Calling Agent_")
                                                     }
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                                         type = "text/plain"
