@@ -1393,7 +1393,7 @@ private fun KeyDhanApp(
                                                 }
                                             }
                                         }
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) androidx.compose.ui.graphics.Color(0xFFE4C56A) else androidx.compose.ui.graphics.Color(0xFFAAB8CC))
                                             androidx.compose.material3.Surface(
                                                 onClick = {
@@ -1401,11 +1401,11 @@ private fun KeyDhanApp(
                                                     editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
                                                     showFollowUpPicker = true
                                                 },
-                                                modifier = Modifier.height(24.dp),
+                                                modifier = Modifier.height(22.dp),
                                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
                                                 color = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)
                                             ) {
-                                                Box(Modifier.padding(horizontal = 5.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                Box(Modifier.padding(horizontal = 4.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                                                     Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
                                                 }
                                             }
@@ -1419,21 +1419,21 @@ private fun KeyDhanApp(
                                                     editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
                                                     editingLead = lead
                                                 },
-                                                modifier = Modifier.height(24.dp),
+                                                modifier = Modifier.height(22.dp),
                                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
                                                 color = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)
                                             ) {
-                                                Box(Modifier.padding(horizontal = 5.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                Box(Modifier.padding(horizontal = 4.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                                                     Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
                                                 }
                                             }
                                             androidx.compose.material3.Surface(
                                                 onClick = { viewingLead = lead },
-                                                modifier = Modifier.height(24.dp),
+                                                modifier = Modifier.height(22.dp),
                                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
                                                 color = androidx.compose.ui.graphics.Color.Transparent
                                             ) {
-                                                Box(Modifier.padding(horizontal = 5.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                Box(Modifier.padding(horizontal = 4.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
                                                     Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
                                                 }
                                             }
