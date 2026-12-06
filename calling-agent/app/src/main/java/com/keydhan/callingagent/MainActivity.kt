@@ -354,7 +354,7 @@ private fun KeyDhanApp(
     var followUpFilter by remember { mutableStateOf("All") }
     var mobile by remember { mutableStateOf("") }
     var customer by remember { mutableStateOf("") }
-    var product by remember { mutableStateOf("Personal Loan") }
+    var product by remember { mutableStateOf("") }
     var leadSource by remember { mutableStateOf("Direct") }
     var leadPriority by remember { mutableStateOf("Warm") }
     var loanAmountText by remember { mutableStateOf("") }
@@ -896,7 +896,8 @@ private fun KeyDhanApp(
                             Text("Duplicate mobile: already saved for ${duplicateLead.customerName}. Open existing lead.", color = MaterialTheme.colorScheme.error)
                             OutlinedButton(onClick = { editingLead = duplicateLead; editRemarks = duplicateLead.remarks; editStatus = duplicateLead.status; editFollowUpAt = duplicateLead.followUpAt; editCustomerId = duplicateLead.customerId; editAddress = duplicateLead.address; selected = "My CRM" }, modifier = Modifier.fillMaxWidth()) { Text("OPEN EXISTING LEAD") }
                         }
-                        SelectionDropdown("Loan / Product", product, listOf("Personal Loan", "Business Loan", "Loan Against Property (LAP)", "Home Loan", "PAN", "GST Registration", "MSME / Udyam Registration", "Trademark Registration"), onSelect = { product = it })
+                        SelectionDropdown("Loan / Product *", product, listOf("Personal Loan", "Business Loan", "Loan Against Property (LAP)", "Home Loan", "Real Estate", "PAN", "GST Registration", "MSME / Udyam Registration", "Trademark Registration"), onSelect = { product = it })
+                        if (product.isBlank()) Text("Please select a product before saving the lead.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         SelectionDropdown("Lead Source", leadSource, listOf("Direct", "Customer Referral", "DSA / Connector", "Website", "Social Media", "Walk-in", "Telecalling", "Existing Customer", "Other"), onSelect = { leadSource = it })
                         SelectionDropdown("Priority", leadPriority, listOf("Hot", "Warm", "Cold"), onSelect = { leadPriority = it })
                         OutlinedTextField(loanAmountText, { loanAmountText = it }, label = { Text("Loan Amount (₹)") }, modifier = Modifier.fillMaxWidth())
@@ -908,7 +909,7 @@ private fun KeyDhanApp(
                         Button(
                             onClick = {
                                 val cleanMobile = mobile.filter { it.isDigit() }
-                                if (customer.isNotBlank() && cleanMobile.length == 10 && duplicateLead == null) {
+                                if (customer.isNotBlank() && cleanMobile.length == 10 && product.isNotBlank() && duplicateLead == null) {
                                     onSaveLead(LeadEntity(
                                         leadId = UUID.randomUUID().toString(), customerName = formatCustomerName(customer),
                                         mobile = cleanMobile, product = product.trim(), status = "New",
@@ -924,12 +925,12 @@ private fun KeyDhanApp(
                                         },
                                         city = leadCity.trim(), state = leadState.trim(), pinCode = leadPinCode.trim()
                                     ))
-                                    customer = ""; mobile = ""; product = "Personal Loan"; leadSource = "Direct"
+                                    customer = ""; mobile = ""; product = ""; leadSource = "Direct"
                                     leadPriority = "Warm"; loanAmountText = ""; businessType = ""; businessVintage = ""
                                     leadCity = ""; leadState = ""; leadPinCode = ""; selected = "My CRM"
                                 }
                             },
-                            enabled = customer.isNotBlank() && mobileKey.length == 10 && duplicateLead == null,
+                            enabled = customer.isNotBlank() && mobileKey.length == 10 && product.isNotBlank() && duplicateLead == null,
                             modifier = Modifier.fillMaxWidth()
                         ) { Text("Save Lead") }
                     }
