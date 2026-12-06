@@ -1151,10 +1151,10 @@ private fun KeyDhanApp(
                                 val cleanMobile = lead.mobile.filter { it.isDigit() }.takeLast(10)
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-                                    border = androidx.compose.foundation.BorderStroke(0.8.dp, androidx.compose.ui.graphics.Color(0x667FA6D8)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF172746))
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0x88D6B45C)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF14233F))
                                 ) {
                                     val amountLabel = if (lead.loanAmount >= 100000) {
                                         val lakh = lead.loanAmount / 100000.0
