@@ -1269,7 +1269,7 @@ private fun KeyDhanApp(
                                                         })
                                                 }
                                             }
-                                            Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
+                                            Text("☎ XXX XXX ${cleanMobile.takeLast(4)}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
                                             Box {
                                                 val priorityColor = when (lead.priority.lowercase()) {
                                                     "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
