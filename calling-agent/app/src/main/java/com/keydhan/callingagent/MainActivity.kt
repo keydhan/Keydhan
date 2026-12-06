@@ -1396,7 +1396,7 @@ private fun KeyDhanApp(
                                                 followUpLead = lead
                                                 editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
                                                 showFollowUpPicker = true
-                                            }, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.10f)), contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
+                                            }, modifier = Modifier.height(30.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
                                                 Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                             TextButton(onClick = {
@@ -1407,10 +1407,10 @@ private fun KeyDhanApp(
                                                 editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
                                                 editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
                                                 editingLead = lead
-                                            }, shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.10f)), contentPadding = PaddingValues(horizontal = 7.dp, vertical = 0.dp)) {
+                                            }, modifier = Modifier.height(30.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
                                                 Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
-                                            TextButton(onClick = { viewingLead = lead }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                                            TextButton(onClick = { viewingLead = lead }, modifier = Modifier.height(30.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
                                                 Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                         }
