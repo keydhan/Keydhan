@@ -1152,15 +1152,15 @@ private fun KeyDhanApp(
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0x88D6B45C)),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF14233F))
+                                    border = androidx.compose.foundation.BorderStroke(0.8.dp, androidx.compose.ui.graphics.Color(0x668FA9CF)),
+                                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+                                    colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color(0xFF172946))
                                 ) {
                                     val amountLabel = if (lead.loanAmount >= 100000) {
                                         val lakh = lead.loanAmount / 100000.0
                                         "${if (lakh % 1.0 == 0.0) lakh.toInt().toString() else "%.1f".format(lakh)}L"
                                     } else "₹${"%,.0f".format(lead.loanAmount)}"
-                                    Column(Modifier.padding(horizontal = 7.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Column(Modifier.padding(horizontal = 9.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         // One-line identity: Customer Name | Mobile Number | Warm/Hot/Cold.
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             IconButton(
@@ -1269,7 +1269,7 @@ private fun KeyDhanApp(
                                                         })
                                                 }
                                             }
-                                            Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelMedium, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFF1F4FA))
+                                            Text("☎ ${lead.mobile}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
                                             Box {
                                                 Text("● ${lead.priority.uppercase()}", modifier = Modifier.clickable { priorityTargetLead = lead; priorityMenuExpanded = true }, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = when (lead.priority.lowercase()) {
                                                     "hot" -> androidx.compose.ui.graphics.Color(0xFFFF827A)
@@ -1282,7 +1282,7 @@ private fun KeyDhanApp(
                                             }
                                         }
                                         // Loan amount, product, four quick actions, then NEW/status.
-                                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                             Text(amountLabel, style = MaterialTheme.typography.titleSmall, color = androidx.compose.ui.graphics.Color(0xFFFFD978), maxLines = 1)
                                             Box(modifier = Modifier.weight(1f)) {
                                                 Text(
@@ -1314,11 +1314,11 @@ private fun KeyDhanApp(
                                                 }.getOrNull()
                                             }
                                             Box(
-                                                modifier = Modifier.size(25.dp).clickable { onDial(lead) },
+                                                modifier = Modifier.size(28.dp).clickable { onDial(lead) },
                                                 contentAlignment = androidx.compose.ui.Alignment.Center
                                             ) {
                                                 if (googlePhoneLogo != null) {
-                                                    Image(googlePhoneLogo, contentDescription = "Call", modifier = Modifier.size(23.dp))
+                                                    Image(googlePhoneLogo, contentDescription = "Call", modifier = Modifier.size(22.dp))
                                                 } else {
                                                     Icon(Icons.Default.Call, contentDescription = "Call", tint = androidx.compose.ui.graphics.Color(0xFF1A73E8), modifier = Modifier.size(21.dp))
                                                 }
@@ -1329,13 +1329,13 @@ private fun KeyDhanApp(
                                                 }.getOrNull()
                                             }
                                             androidx.compose.foundation.layout.Box(
-                                                modifier = Modifier.size(29.dp).clickable {
+                                                modifier = Modifier.size(28.dp).clickable {
                                                     if (cleanMobile.isNotBlank()) runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/91$cleanMobile"))) }
                                                 },
                                                 contentAlignment = androidx.compose.ui.Alignment.Center
                                             ) {
                                                 if (whatsappLogo != null) {
-                                                    Image(whatsappLogo, contentDescription = "Open WhatsApp", modifier = Modifier.size(27.dp))
+                                                    Image(whatsappLogo, contentDescription = "Open WhatsApp", modifier = Modifier.size(25.dp))
                                                 } else {
                                                     Icon(Icons.Default.Chat, contentDescription = "Open WhatsApp", tint = androidx.compose.ui.graphics.Color(0xFF25D366), modifier = Modifier.size(25.dp))
                                                 }
@@ -1348,7 +1348,7 @@ private fun KeyDhanApp(
                                                 } else if (mapQuery.isNotBlank()) {
                                                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=${Uri.encode(mapQuery)}"))) }
                                                 }
-                                            }, enabled = hasSavedGps || mapQuery.isNotBlank(), modifier = Modifier.size(29.dp)) {
+                                            }, enabled = hasSavedGps || mapQuery.isNotBlank(), modifier = Modifier.size(28.dp)) {
                                                 Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
                                                     val mapsLogo = remember(context) {
                                                         runCatching {
@@ -1356,14 +1356,14 @@ private fun KeyDhanApp(
                                                         }.getOrNull()
                                                     }
                                                     if (mapsLogo != null) {
-                                                        Image(mapsLogo, contentDescription = "Open Google Maps", modifier = Modifier.size(27.dp))
+                                                        Image(mapsLogo, contentDescription = "Open Google Maps", modifier = Modifier.size(25.dp))
                                                     } else {
                                                         Text("📍", style = MaterialTheme.typography.labelSmall)
                                                     }
                                                 }
                                             }
                                             Box(
-                                                modifier = Modifier.size(29.dp).clickable { gpsLeadToConfirm = lead },
+                                                modifier = Modifier.size(28.dp).clickable { gpsLeadToConfirm = lead },
                                                 contentAlignment = androidx.compose.ui.Alignment.Center
                                             ) {
                                                 Icon(Icons.Default.GpsFixed, contentDescription = "Capture GPS location", tint = androidx.compose.ui.graphics.Color(0xFF4285F4), modifier = Modifier.size(23.dp))
@@ -1382,7 +1382,7 @@ private fun KeyDhanApp(
                                                 editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
                                                 showFollowUpPicker = true
                                             }, contentPadding = PaddingValues(horizontal = 3.dp, vertical = 0.dp)) {
-                                                Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                                Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                             TextButton(onClick = {
                                                 editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editDobValue = TextFieldValue(editDob, selection = TextRange(editDob.length)); editMobile = lead.mobile
@@ -1393,10 +1393,10 @@ private fun KeyDhanApp(
                                                 editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
                                                 editingLead = lead
                                             }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                                                Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                                Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                             TextButton(onClick = { viewingLead = lead }, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                                                Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A))
+                                                Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                                             }
                                         }
                                     }
