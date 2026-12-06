@@ -88,6 +88,32 @@ private fun birthdayAlert(dob: String): String {
     }
 }
 
+@Composable
+private fun SelectionDropdown(
+    label: String,
+    value: String,
+    options: List<String>,
+    onSelect: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(if (value.isBlank()) label else value)
+                Text("▾")
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = { onSelect(option); expanded = false }
+                )
+            }
+        }
+    }
+}
+
 private fun formatCustomerName(value: String): String =
     value.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.joinToString(" ") { word ->
         word.lowercase().replaceFirstChar { it.titlecase() }
@@ -870,12 +896,12 @@ private fun KeyDhanApp(
                             Text("Duplicate mobile: already saved for ${duplicateLead.customerName}. Open existing lead.", color = MaterialTheme.colorScheme.error)
                             OutlinedButton(onClick = { editingLead = duplicateLead; editRemarks = duplicateLead.remarks; editStatus = duplicateLead.status; editFollowUpAt = duplicateLead.followUpAt; editCustomerId = duplicateLead.customerId; editAddress = duplicateLead.address; selected = "My CRM" }, modifier = Modifier.fillMaxWidth()) { Text("OPEN EXISTING LEAD") }
                         }
-                        OutlinedTextField(product, { product = it }, label = { Text("Loan / Product") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(leadSource, { leadSource = it }, label = { Text("Lead Source") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(leadPriority, { leadPriority = it }, label = { Text("Priority (Hot / Warm / Cold)") }, modifier = Modifier.fillMaxWidth())
+                        SelectionDropdown("Loan / Product", product, listOf("Personal Loan", "Business Loan", "Loan Against Property (LAP)", "Home Loan", "PAN", "GST Registration", "MSME / Udyam Registration", "Trademark Registration"), onSelect = { product = it })
+                        SelectionDropdown("Lead Source", leadSource, listOf("Direct", "Customer Referral", "DSA / Connector", "Website", "Social Media", "Walk-in", "Telecalling", "Existing Customer", "Other"), onSelect = { leadSource = it })
+                        SelectionDropdown("Priority", leadPriority, listOf("Hot", "Warm", "Cold"), onSelect = { leadPriority = it })
                         OutlinedTextField(loanAmountText, { loanAmountText = it }, label = { Text("Loan Amount (₹)") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(businessType, { businessType = it }, label = { Text("Business Type") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(businessVintage, { businessVintage = it }, label = { Text("Business Vintage (months)") }, modifier = Modifier.fillMaxWidth())
+                        SelectionDropdown("Business Vintage", businessVintage, listOf("Not Applicable", "Less than 1 year", "1–3 years", "3–5 years", "5–10 years", "More than 10 years"), onSelect = { businessVintage = it })
                         OutlinedTextField(leadCity, { leadCity = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(leadState, { leadState = it }, label = { Text("State") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(leadPinCode, { leadPinCode = it.filter(Char::isDigit).take(6) }, label = { Text("PIN Code") }, modifier = Modifier.fillMaxWidth())
@@ -888,7 +914,14 @@ private fun KeyDhanApp(
                                         mobile = cleanMobile, product = product.trim(), status = "New",
                                         source = leadSource.trim(), priority = leadPriority.trim().ifBlank { "Warm" },
                                         loanAmount = loanAmountText.replace(",", "").toDoubleOrNull() ?: 0.0,
-                                        businessType = businessType.trim(), businessVintageMonths = businessVintage.toIntOrNull() ?: 0,
+                                        businessType = businessType.trim(), businessVintageMonths = when (businessVintage) {
+                                            "Less than 1 year" -> 6
+                                            "1–3 years" -> 24
+                                            "3–5 years" -> 48
+                                            "5–10 years" -> 90
+                                            "More than 10 years" -> 120
+                                            else -> 0
+                                        },
                                         city = leadCity.trim(), state = leadState.trim(), pinCode = leadPinCode.trim()
                                     ))
                                     customer = ""; mobile = ""; product = "Personal Loan"; leadSource = "Direct"
