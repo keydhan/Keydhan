@@ -1174,6 +1174,13 @@ private fun KeyDhanApp(
                                                         if (lead.state.isNotBlank()) appendLine("State: " + lead.state)
                                                         if (lead.pinCode.isNotBlank()) appendLine("PIN: " + lead.pinCode)
                                                         if (lead.address.isNotBlank()) appendLine("Address: " + lead.address)
+                                                        if (hasSavedGps) {
+                                                            appendLine("Customer Location: https://maps.google.com/?q=$savedLat,$savedLng")
+                                                        } else if (mapQuery.isNotBlank()) {
+                                                            appendLine("Customer Location: https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(mapQuery))
+                                                        } else {
+                                                            appendLine("Customer Location: Not available - please add address or fetch GPS location")
+                                                        }
                                                         if (lead.remarks.isNotBlank()) appendLine("Remarks: " + lead.remarks)
                                                     }
                                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
