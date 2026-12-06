@@ -1392,26 +1392,47 @@ private fun KeyDhanApp(
                                         }
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                             Text(followLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = Modifier.weight(1f), color = if (lead.followUpAt != null) androidx.compose.ui.graphics.Color(0xFFE4C56A) else androidx.compose.ui.graphics.Color(0xFFAAB8CC))
-                                            TextButton(onClick = {
-                                                followUpLead = lead
-                                                editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
-                                                showFollowUpPicker = true
-                                            }, modifier = Modifier.height(30.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                                                Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                                            androidx.compose.material3.Surface(
+                                                onClick = {
+                                                    followUpLead = lead
+                                                    editFollowUpAt = lead.followUpAt ?: System.currentTimeMillis()
+                                                    showFollowUpPicker = true
+                                                },
+                                                modifier = Modifier.height(24.dp),
+                                                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                                                color = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)
+                                            ) {
+                                                Box(Modifier.padding(horizontal = 5.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                    Text("FOLLOW UP", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                                                }
                                             }
-                                            TextButton(onClick = {
-                                                editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editDobValue = TextFieldValue(editDob, selection = TextRange(editDob.length)); editMobile = lead.mobile
-                                                editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
-                                                editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
-                                                editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
-                                                editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
-                                                editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
-                                                editingLead = lead
-                                            }, modifier = Modifier.height(30.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), colors = androidx.compose.material3.ButtonDefaults.textButtonColors(containerColor = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                                                Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                                            androidx.compose.material3.Surface(
+                                                onClick = {
+                                                    editName = lead.customerName; editDob = formatDobInput(runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("")); editDobValue = TextFieldValue(editDob, selection = TextRange(editDob.length)); editMobile = lead.mobile
+                                                    editRemarks = lead.remarks; editStatus = lead.status; editFollowUpAt = lead.followUpAt
+                                                    editCustomerId = lead.customerId; editAddress = lead.address; editSource = lead.source
+                                                    editOwner = lead.ownerId; editPriority = lead.priority; editLoanAmount = lead.loanAmount.toString()
+                                                    editBusinessType = lead.businessType; editBusinessVintage = lead.businessVintageMonths.toString()
+                                                    editCity = lead.city; editState = lead.state; editPinCode = lead.pinCode
+                                                    editingLead = lead
+                                                },
+                                                modifier = Modifier.height(24.dp),
+                                                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                                                color = androidx.compose.ui.graphics.Color(0xFFE4C56A).copy(alpha = 0.08f)
+                                            ) {
+                                                Box(Modifier.padding(horizontal = 5.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                    Text("UPDATE", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                                                }
                                             }
-                                            TextButton(onClick = { viewingLead = lead }, modifier = Modifier.height(30.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(7.dp), contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
-                                                Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                                            androidx.compose.material3.Surface(
+                                                onClick = { viewingLead = lead },
+                                                modifier = Modifier.height(24.dp),
+                                                shape = androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
+                                                color = androidx.compose.ui.graphics.Color.Transparent
+                                            ) {
+                                                Box(Modifier.padding(horizontal = 5.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                                    Text("VIEW", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFF0D58A), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+                                                }
                                             }
                                         }
                                     }
