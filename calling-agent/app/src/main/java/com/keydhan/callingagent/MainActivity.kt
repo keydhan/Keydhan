@@ -1160,7 +1160,7 @@ private fun KeyDhanApp(
                                         val lakh = lead.loanAmount / 100000.0
                                         "${if (lakh % 1.0 == 0.0) lakh.toInt().toString() else "%.1f".format(lakh)}L"
                                     } else "₹${"%,.0f".format(lead.loanAmount)}"
-                                    Column(Modifier.padding(horizontal = 9.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Column(Modifier.padding(horizontal = 9.dp, vertical = 3.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                                         // One-line identity: Customer Name | Mobile Number | Warm/Hot/Cold.
                                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                             IconButton(
@@ -1221,53 +1221,56 @@ private fun KeyDhanApp(
                                             }
                                             val dob = runCatching { JSONObject(lead.customFields).optString("DOB") }.getOrDefault("").trim()
                                             val birthdayNotice = birthdayAlert(dob)
-                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                                    Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1,
-                                                        color = androidx.compose.ui.graphics.Color(0xFFF5F7FC), modifier = Modifier.weight(1f, fill = false))
-                                                    if (dob.isBlank()) {
-                                                        Row(
-                                                            modifier = Modifier.clickable {
-                                                                editName = lead.customerName
-                                                                editDob = ""
-                                                                editDobValue = TextFieldValue("")
-                                                                editMobile = lead.mobile
-                                                                editRemarks = lead.remarks
-                                                                editStatus = lead.status
-                                                                editFollowUpAt = lead.followUpAt
-                                                                editCustomerId = lead.customerId
-                                                                editAddress = lead.address
-                                                                editSource = lead.source
-                                                                editOwner = lead.ownerId
-                                                                editPriority = lead.priority
-                                                                editLoanAmount = lead.loanAmount.toString()
-                                                                editBusinessType = lead.businessType
-                                                                editBusinessVintage = lead.businessVintageMonths.toString()
-                                                                editCity = lead.city
-                                                                editState = lead.state
-                                                                editPinCode = lead.pinCode
-                                                                editingLead = lead
-                                                            },
-                                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                                            horizontalArrangement = Arrangement.spacedBy(3.dp)
-                                                        ) {
-                                                            Icon(Icons.Default.CalendarMonth, contentDescription = "DOB",
-                                                                tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(16.dp))
-                                                            Text("DOB", style = MaterialTheme.typography.labelSmall,
-                                                                color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
-                                                        }
+                                            Row(Modifier.weight(1f), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                Text(lead.customerName, style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                                                    color = androidx.compose.ui.graphics.Color(0xFFF5F7FC), modifier = Modifier.weight(1f))
+                                                if (dob.isBlank()) {
+                                                    Row(
+                                                        modifier = Modifier.clickable {
+                                                            editName = lead.customerName
+                                                            editDob = ""
+                                                            editDobValue = TextFieldValue("")
+                                                            editMobile = lead.mobile
+                                                            editRemarks = lead.remarks
+                                                            editStatus = lead.status
+                                                            editFollowUpAt = lead.followUpAt
+                                                            editCustomerId = lead.customerId
+                                                            editAddress = lead.address
+                                                            editSource = lead.source
+                                                            editOwner = lead.ownerId
+                                                            editPriority = lead.priority
+                                                            editLoanAmount = lead.loanAmount.toString()
+                                                            editBusinessType = lead.businessType
+                                                            editBusinessVintage = lead.businessVintageMonths.toString()
+                                                            editCity = lead.city
+                                                            editState = lead.state
+                                                            editPinCode = lead.pinCode
+                                                            editingLead = lead
+                                                        },
+                                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                    ) {
+                                                        Icon(Icons.Default.CalendarMonth, contentDescription = "DOB",
+                                                            tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(16.dp))
+                                                        Text("DOB", style = MaterialTheme.typography.labelSmall,
+                                                            color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
+                                                    }
+                                                } else {
+                                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                        Icon(Icons.Default.CalendarMonth, contentDescription = "DOB", tint = androidx.compose.ui.graphics.Color(0xFFE4C56A), modifier = Modifier.size(16.dp))
+                                                        Text("DOB", style = MaterialTheme.typography.labelSmall, color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1)
                                                     }
                                                 }
-                                                if (birthdayNotice.isNotBlank()) {
-                                                    Text(birthdayNotice, style = MaterialTheme.typography.labelSmall,
-                                                        color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1,
-                                                        modifier = Modifier.clickable {
-                                                            val message = "Dear ${lead.customerName}, wishing you a very Happy Birthday! 🎂🎉 Best wishes from KeyDhan."
-                                                            val phone = lead.mobile.filter(Char::isDigit)
-                                                            val uri = Uri.parse("https://wa.me/$phone?text=" + Uri.encode(message))
-                                                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
-                                                        })
-                                                }
+                                            }
+                                            if (birthdayNotice.isNotBlank()) {
+                                                Text(birthdayNotice, style = MaterialTheme.typography.labelSmall,
+                                                    color = androidx.compose.ui.graphics.Color(0xFFE4C56A), maxLines = 1,
+                                                    modifier = Modifier.clickable {
+                                                        val message = "Dear ${lead.customerName}, wishing you a very Happy Birthday! 🎂🎉 Best wishes from KeyDhan."
+                                                        val phone = lead.mobile.filter(Char::isDigit)
+                                                        val uri = Uri.parse("https://wa.me/$phone?text=" + Uri.encode(message))
+                                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                                                    })
                                             }
                                             Text("☎ ${cleanMobile.takeLast(4)}", style = MaterialTheme.typography.labelSmall, maxLines = 1, color = androidx.compose.ui.graphics.Color(0xFFE6ECF5), modifier = Modifier.weight(1f, fill = false))
                                             Box {
