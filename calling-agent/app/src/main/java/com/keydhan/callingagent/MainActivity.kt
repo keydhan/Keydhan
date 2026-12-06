@@ -1165,7 +1165,7 @@ private fun KeyDhanApp(
                                                     val shareText = buildString {
                                                         appendLine("✨ 🟡 *KeyDhan™*")
                                                         appendLine("*CUSTOMER LEAD SUMMARY*")
-                                                        appendLine("━━━━━━━━━━━━━━━━━━━━")
+                                                        appendLine("━━━━━━━━━━━━")
                                                         appendLine()
                                                         appendLine("👤 *CUSTOMER DETAILS*")
                                                         appendLine("Name      : " + formatCustomerName(lead.customerName))
@@ -1173,8 +1173,12 @@ private fun KeyDhanApp(
                                                         appendLine()
                                                         appendLine("💼 *PRODUCT & FINANCE*")
                                                         appendLine("Product   : " + lead.product)
-                                                        val formattedAmount = java.text.NumberFormat.getNumberInstance(java.util.Locale("en", "IN")).format(lead.loanAmount.toLong())
-                                                        appendLine("Amount    : ₹" + formattedAmount)
+                                                        val amountText = if (lead.loanAmount > 0.0) {
+                                                            "₹" + java.text.NumberFormat.getNumberInstance(java.util.Locale("en", "IN")).format(lead.loanAmount.toLong())
+                                                        } else {
+                                                            "Not Specified"
+                                                        }
+                                                        appendLine("Amount    : " + amountText)
                                                         appendLine("Priority  : " + lead.priority)
                                                         appendLine("Status    : " + lead.status)
                                                         val hasSavedAddress = listOf(lead.address, lead.city, lead.state, lead.pinCode).any { it.isNotBlank() }
