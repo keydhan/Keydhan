@@ -485,7 +485,7 @@ header{isolation:isolate}header .menu-btn{align-items:center;justify-content:cen
 .services-heading h2{margin:19px 0 9px;color:#f7f8fc;font-size:clamp(32px,4.2vw,50px);line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
 .services-heading h2 span{color:#d9b43d}
 .services-heading p{margin:0;color:#9eacc0;font-size:clamp(14px,1.7vw,17px);line-height:1.65}
-.services-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1180px;margin:0 auto}
+.services-grid{display:grid;grid-template-columns:minmax(0,520px);justify-content:center;gap:16px;max-width:1180px;margin:0 auto}
 .service-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:245px;padding:22px 20px 18px;overflow:hidden;border:1px solid rgba(212,175,55,.2);border-radius:20px;background:linear-gradient(145deg,rgba(12,26,45,.97),rgba(5,13,25,.99));box-shadow:0 12px 30px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.025);text-decoration:none;transition:transform .22s,border-color .22s,box-shadow .22s}
 .service-card:before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(231,198,80,.46),transparent)}
 .service-card:after{content:"";position:absolute;right:-38px;top:-42px;width:125px;height:125px;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,.08),transparent 70%);pointer-events:none}
