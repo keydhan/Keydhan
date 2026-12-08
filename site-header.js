@@ -35,9 +35,7 @@
         { label: "Delhi NCR", href: "/delhi-ncr/", icon: "⌖", match: path === "/delhi-ncr" || path.startsWith("/delhi-ncr/") }
       ]},
       { title: "Financial Solutions", links: [
-        { label: "Calculator", href: "/calculator.html", icon: "▦", match: path === "/calculator.html" },
-        { label: "Financial Tools", href: "/financial-tools.html", icon: "◇", match: path === "/financial-tools.html" },
-        { label: "Loan Planning", href: "/loan-comparison.html", icon: "↗", match: path === "/loan-comparison.html" }
+        { label: "Calculator", href: "/calculator.html", icon: "▦", match: path === "/calculator.html" }
       ]},
       { title: "Resources", links: [
         { label: "Free Tools", href: "/tools/", icon: "⚒", match: path === "/tools" || path.startsWith("/tools/") },
@@ -59,8 +57,7 @@
       '<a href="/" class="kd-desktop-link' + (path === "/" ? " is-active" : "") + '">Home</a>' +
       '<a href="/properties.html" class="kd-desktop-link' + (path === "/properties.html" ? " is-active" : "") + '">Properties</a>' +
       '<a href="/delhi-ncr/" class="kd-desktop-link' + (path.startsWith("/delhi-ncr") ? " is-active" : "") + '">Delhi NCR</a>' +
-      '<div class="kd-desktop-dropdown"><button type="button" class="kd-desktop-trigger' + (["/calculator.html","/financial-tools.html","/loan-comparison.html"].includes(path) ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">Financial Solutions <span class="kd-chevron" aria-hidden="true"></span></button><div class="kd-desktop-panel">' +
-      '<a href="/calculator.html">EMI Calculator</a><a href="/financial-tools.html">Financial Tools</a><a href="/loan-comparison.html">Loan Planning</a></div></div>' +
+      '<a href="/calculator.html" class="kd-desktop-link' + (path === "/calculator.html" ? " is-active" : "") + '">EMI Calculator</a>' +
       '<a href="/tools/" class="kd-desktop-link' + (path.startsWith("/tools") ? " is-active" : "") + '">Free Tools</a>' +
       '<div class="kd-desktop-dropdown"><button type="button" class="kd-desktop-trigger' + (path.startsWith("/knowledge") || path === "/about.html" ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">More <span class="kd-chevron" aria-hidden="true"></span></button><div class="kd-desktop-panel">' +
       '<a href="/knowledge/">Knowledge Centre</a><a href="/about.html">About Us</a></div></div>' +
