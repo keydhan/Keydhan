@@ -32,7 +32,6 @@
       { title: "Explore", links: [
         { label: "Home", href: "/", icon: "⌂", match: path === "/" },
         { label: "Properties", href: "/properties.html", icon: "⌂", match: path === "/properties.html" },
-        { label: "Loan Services", href: "/loan-services/", icon: "₹", match: path.startsWith("/loan-services") },
         { label: "Delhi NCR", href: "/delhi-ncr/", icon: "⌖", match: path === "/delhi-ncr" || path.startsWith("/delhi-ncr/") }
       ]},
       { title: "Financial Solutions", links: [
@@ -43,7 +42,6 @@
       { title: "Resources", links: [
         { label: "Free Tools", href: "/tools/", icon: "⚒", match: path === "/tools" || path.startsWith("/tools/") },
         { label: "Knowledge Centre", href: "/knowledge/", icon: "▤", match: path === "/knowledge" || path.startsWith("/knowledge/") },
-        { label: "Business Services", href: "/business-services.html", icon: "▣", match: path === "/business-services.html" },
         { label: "About Us", href: "/about.html", icon: "ⓘ", match: path === "/about.html" },
         { label: "Contact", href: "/contact.html", icon: "✆", match: path === "/contact.html" }
       ]}
@@ -64,8 +62,8 @@
       '<div class="kd-desktop-dropdown"><button type="button" class="kd-desktop-trigger' + (["/calculator.html","/financial-tools.html","/loan-comparison.html"].includes(path) ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">Financial Solutions <span class="kd-chevron" aria-hidden="true"></span></button><div class="kd-desktop-panel">' +
       '<a href="/calculator.html">EMI Calculator</a><a href="/financial-tools.html">Financial Tools</a><a href="/loan-comparison.html">Loan Planning</a></div></div>' +
       '<a href="/tools/" class="kd-desktop-link' + (path.startsWith("/tools") ? " is-active" : "") + '">Free Tools</a>' +
-      '<div class="kd-desktop-dropdown"><button type="button" class="kd-desktop-trigger' + (path.startsWith("/knowledge") || path === "/business-services.html" || path === "/about.html" ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">More <span class="kd-chevron" aria-hidden="true"></span></button><div class="kd-desktop-panel">' +
-      '<a href="/knowledge/">Knowledge Centre</a><a href="/business-services.html">Business Services</a><a href="/about.html">About Us</a></div></div>' +
+      '<div class="kd-desktop-dropdown"><button type="button" class="kd-desktop-trigger' + (path.startsWith("/knowledge") || path === "/about.html" ? " is-active" : "") + '" aria-haspopup="true" aria-expanded="false">More <span class="kd-chevron" aria-hidden="true"></span></button><div class="kd-desktop-panel">' +
+      '<a href="/knowledge/">Knowledge Centre</a><a href="/about.html">About Us</a></div></div>' +
       '<a href="/contact.html" class="kd-desktop-contact">Contact Us</a>' +
       '</nav>';
 
