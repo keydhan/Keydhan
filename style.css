@@ -972,3 +972,17 @@ footer.site-footer{padding:clamp(34px,5vw,52px) 18px;color:#9ca3af;border-top:1p
     padding-top: 34px;
   }
 }
+
+/* Mobile homepage: reduce empty space between hero actions and featured properties */
+@media (max-width: 768px) {
+  .hero {
+    min-height: auto;
+    padding-top: 52px;
+    padding-bottom: 30px;
+  }
+}
+@media (max-width: 480px) {
+  #properties.section {
+    padding-top: 18px;
+  }
+}
