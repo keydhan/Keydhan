@@ -375,6 +375,9 @@ if(form.dataset.keydhanSubmitting==="true"||form.dataset.keydhanSubmitted==="tru
 const mobileField=document.getElementById("mobile");
 const emailField=document.getElementById("email");
 const requirementField=document.getElementById("message");
+const privacyConsent=document.getElementById("privacyConsent");
+if(privacyConsent&&!privacyConsent.checked){privacyConsent.setCustomValidity("Please read and acknowledge the Privacy Policy and Terms & Conditions.");privacyConsent.reportValidity();privacyConsent.focus();return;}
+if(privacyConsent)privacyConsent.setCustomValidity("");
 const mobileError=document.getElementById("mobileError");
 const mobileValue=mobileField.value.replace(/\s+/g,"");
 const emailValue=emailField.value.trim();
@@ -462,7 +465,7 @@ try{
       "Mobile: "+data.mobile,
       "Email: "+(data.email||"Not provided"),
       "Enquiry Type: "+data.interest,
-      "Loan Amount: "+(data.amount||"Not provided"),
+      "Budget: "+(data.amount||"Not provided"),
       "Property: "+(data.propertyId||"Not provided"),
       "City: "+(data.city||"Not provided"),
       "Message: "+(data.message||"Not provided")
