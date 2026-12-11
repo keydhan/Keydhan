@@ -77,13 +77,10 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import android.view.View;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import android.view.View;
 import android.widget.FrameLayout;
+import android.webkit.WebView;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.ViewCompat;
 import android.widget.TextView;
 import com.getcapacitor.BridgeActivity;
 
@@ -101,6 +98,15 @@ public class MainActivity extends BridgeActivity {
             new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
         systemBars.setAppearanceLightStatusBars(false);
         systemBars.setAppearanceLightNavigationBars(false);
+
+        // Keep the website scroll area clear of the native shortcut dock.
+        // The extra WebView bottom inset lets the page footer scroll fully above the fixed buttons.
+        final int density = (int) getResources().getDisplayMetrics().density;
+        WebView website = getBridge().getWebView();
+        if (website != null) {
+            website.setClipToPadding(false);
+            website.setPadding(0, 0, 0, 80 * density);
+        }
 
         // Compact WhatsApp-style floating shortcuts: matching navy rounded squares with a subtle gold outline.
         int fabWidth = (int) (132 * getResources().getDisplayMetrics().density);
@@ -147,13 +153,13 @@ public class MainActivity extends BridgeActivity {
         FrameLayout.LayoutParams scannerParams = new FrameLayout.LayoutParams(
             fabWidth, fabHeight, Gravity.BOTTOM | Gravity.START
         );
-        scannerParams.setMargins(16, 0, 0, 96);
+        scannerParams.setMargins(12 * density, 0, 8 * density, 12 * density);
         addContentView(scannerButton, scannerParams);
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
             fabWidth, fabHeight, Gravity.BOTTOM | Gravity.END
         );
-        params.setMargins(0, 0, 16, 96);
+        params.setMargins(8 * density, 0, 12 * density, 12 * density);
         addContentView(gpsButton, params);
     }
 }
