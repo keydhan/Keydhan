@@ -69,97 +69,114 @@ package com.keydhan.app;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.Path;
-import android.graphics.RectF;
-import android.graphics.Paint;
-import android.graphics.Typeface;
-// GPS photo watermark: KeyDhan brand, per-photo map QR, Made in India, optional public IP.
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.webkit.WebView;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.ViewCompat;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private static final int NAVY = Color.rgb(7, 18, 40);
+    private static final int GOLD = Color.rgb(210, 169, 82);
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Keep Android system status icons readable over the KeyDhan dark header.
-        // Reserve the status-bar inset so webpage content does not draw beneath the clock/icons.
-        getWindow().setStatusBarColor(Color.rgb(7, 18, 40));
-        getWindow().setNavigationBarColor(Color.rgb(7, 18, 40));
+        getWindow().setStatusBarColor(NAVY);
+        getWindow().setNavigationBarColor(NAVY);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         androidx.core.view.WindowInsetsControllerCompat systemBars =
             new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
         systemBars.setAppearanceLightStatusBars(false);
         systemBars.setAppearanceLightNavigationBars(false);
 
-        // Keep the website scroll area clear of the native shortcut dock.
-        // The extra WebView bottom inset lets the page footer scroll fully above the fixed buttons.
         final float density = getResources().getDisplayMetrics().density;
         WebView website = getBridge().getWebView();
         if (website != null) {
-            website.setPadding(0, 0, 0, (int) (80 * density + 0.5f));
+            // Reserve room for the native three-app dock so the website footer can scroll above it.
+            website.setPadding(0, 0, 0, (int) (84 * density + 0.5f));
         }
 
-        // Compact WhatsApp-style floating shortcuts: matching navy rounded squares with a subtle gold outline.
-        int fabWidth = (int) (132 * getResources().getDisplayMetrics().density);
-        int fabHeight = (int) (56 * getResources().getDisplayMetrics().density);
-        int fabRadius = (int) (18 * getResources().getDisplayMetrics().density);
-        int fabStroke = Math.max(1, (int) (1.2f * getResources().getDisplayMetrics().density));
+        LinearLayout dock = new LinearLayout(this);
+        dock.setOrientation(LinearLayout.HORIZONTAL);
+        dock.setGravity(Gravity.CENTER);
+        dock.setPadding((int)(8*density), (int)(7*density), (int)(8*density), (int)(7*density));
+        GradientDrawable dockBackground = new GradientDrawable();
+        dockBackground.setColor(Color.rgb(7, 18, 40));
+        dockBackground.setCornerRadius(20 * density);
+        dockBackground.setStroke(Math.max(1, (int)density), GOLD);
+        dock.setBackground(dockBackground);
+        dock.setElevation(16 * density);
 
-        TextView gpsButton = new TextView(this);
-        gpsButton.setText("⌖  GPS Camera");
-        gpsButton.setTextColor(Color.WHITE);
-        gpsButton.setTextSize(13);
-        gpsButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        gpsButton.setGravity(Gravity.CENTER);
-        gpsButton.setPadding(8, 0, 8, 0);
-        gpsButton.setContentDescription("GPS Camera");
-        GradientDrawable gpsBackground = new GradientDrawable();
-        gpsBackground.setColor(Color.rgb(7, 18, 40));
-        gpsBackground.setCornerRadius(fabRadius);
-        gpsBackground.setStroke(fabStroke, Color.rgb(210, 169, 82));
-        gpsButton.setBackground(gpsBackground);
-        gpsButton.setElevation(12f);
-        gpsButton.setOnClickListener(v ->
-            startActivity(new Intent(MainActivity.this, GpsCameraActivity.class))
-        );
+        dock.addView(createDockButton("▤", "Doc Scanner", v ->
+            startActivity(new Intent(MainActivity.this, DocumentScannerActivity.class))), weightedParams());
 
-        TextView scannerButton = new TextView(this);
-        scannerButton.setText("▤  Doc Scanner");
-        scannerButton.setTextColor(Color.WHITE);
-        scannerButton.setTextSize(13);
-        scannerButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        scannerButton.setGravity(Gravity.CENTER);
-        scannerButton.setPadding(8, 0, 8, 0);
-        scannerButton.setContentDescription("Doc Scanner");
-        GradientDrawable scannerBackground = new GradientDrawable();
-        scannerBackground.setColor(Color.rgb(7, 18, 40));
-        scannerBackground.setCornerRadius(fabRadius);
-        scannerBackground.setStroke(fabStroke, Color.rgb(210, 169, 82));
-        scannerButton.setBackground(scannerBackground);
-        scannerButton.setElevation(12f);
-        scannerButton.setOnClickListener(v ->
-            startActivity(new Intent(MainActivity.this, DocumentScannerActivity.class))
-        );
+        dock.addView(createDockButton("☎", "Calling", v -> launchCallingAgent()), weightedParams());
 
-        FrameLayout.LayoutParams scannerParams = new FrameLayout.LayoutParams(
-            fabWidth, fabHeight, Gravity.BOTTOM | Gravity.START
-        );
-        scannerParams.setMargins((int)(12 * density), 0, (int)(8 * density), (int)(12 * density));
-        addContentView(scannerButton, scannerParams);
+        dock.addView(createDockButton("⌖", "GPS Camera", v ->
+            startActivity(new Intent(MainActivity.this, GpsCameraActivity.class))), weightedParams());
 
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-            fabWidth, fabHeight, Gravity.BOTTOM | Gravity.END
+        FrameLayout.LayoutParams dockParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            (int)(70 * density),
+            Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
         );
-        params.setMargins((int)(8 * density), 0, (int)(12 * density), (int)(12 * density));
-        addContentView(gpsButton, params);
+        dockParams.setMargins((int)(10*density), 0, (int)(10*density), (int)(8*density));
+        addContentView(dock, dockParams);
+    }
+
+    private LinearLayout.LayoutParams weightedParams() {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, -1, 1f);
+        params.setMargins((int)(3 * getResources().getDisplayMetrics().density), 0,
+            (int)(3 * getResources().getDisplayMetrics().density), 0);
+        return params;
+    }
+
+    private View createDockButton(String symbol, String label, View.OnClickListener action) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER);
+        item.setClickable(true);
+        item.setFocusable(true);
+        item.setContentDescription(label);
+        TextView icon = new TextView(this);
+        icon.setText(symbol);
+        icon.setTextColor(GOLD);
+        icon.setTextSize(21);
+        icon.setGravity(Gravity.CENTER);
+        TextView caption = new TextView(this);
+        caption.setText(label);
+        caption.setTextColor(Color.WHITE);
+        caption.setTextSize(10);
+        caption.setTypeface(null, android.graphics.Typeface.BOLD);
+        caption.setGravity(Gravity.CENTER);
+        item.addView(icon, new LinearLayout.LayoutParams(-1, 0, 1f));
+        item.addView(caption, new LinearLayout.LayoutParams(-1, -2));
+        item.setOnClickListener(action);
+        return item;
+    }
+
+    private void launchCallingAgent() {
+        String[] packageNames = {
+            "com.keydhan.callingagent",
+            "com.keydhan.callingagent.debug"
+        };
+        for (String packageName : packageNames) {
+            Intent launchIntent = getPackageManager().getLaunchIntentForPackage(packageName);
+            if (launchIntent != null) {
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(launchIntent);
+                return;
+            }
+        }
+        Toast.makeText(this,
+            "Please install KeyDhan Calling Agent app first.",
+            Toast.LENGTH_LONG).show();
     }
 }
 EOF
