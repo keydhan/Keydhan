@@ -101,11 +101,10 @@ public class MainActivity extends BridgeActivity {
 
         // Keep the website scroll area clear of the native shortcut dock.
         // The extra WebView bottom inset lets the page footer scroll fully above the fixed buttons.
-        final int density = (int) getResources().getDisplayMetrics().density;
+        final float density = getResources().getDisplayMetrics().density;
         WebView website = getBridge().getWebView();
         if (website != null) {
-            website.setClipToPadding(false);
-            website.setPadding(0, 0, 0, 80 * density);
+            website.setPadding(0, 0, 0, (int) (80 * density + 0.5f));
         }
 
         // Compact WhatsApp-style floating shortcuts: matching navy rounded squares with a subtle gold outline.
@@ -153,13 +152,13 @@ public class MainActivity extends BridgeActivity {
         FrameLayout.LayoutParams scannerParams = new FrameLayout.LayoutParams(
             fabWidth, fabHeight, Gravity.BOTTOM | Gravity.START
         );
-        scannerParams.setMargins(12 * density, 0, 8 * density, 12 * density);
+        scannerParams.setMargins((int)(12 * density), 0, (int)(8 * density), (int)(12 * density));
         addContentView(scannerButton, scannerParams);
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
             fabWidth, fabHeight, Gravity.BOTTOM | Gravity.END
         );
-        params.setMargins(8 * density, 0, 12 * density, 12 * density);
+        params.setMargins((int)(8 * density), 0, (int)(12 * density), (int)(12 * density));
         addContentView(gpsButton, params);
     }
 }
