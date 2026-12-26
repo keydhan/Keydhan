@@ -146,14 +146,16 @@ export default {async fetch(req,env,ctx){
    if(str(b.website,200))return response({success:true},201,origin);
    const name=str(b.name,100),phone=str(b.mobile??b.phone,20),email=str(b.email,254),configuration=str(b.configuration,80),message=str(b.message,2000);
    if(!name||!/^[6-9][0-9]{9}$/.test(phone))return response({success:false,error:"Enter your name and a valid 10-digit mobile number."},400,origin);
-   if(email&&!/^\\S+@\\S+\\.\\S+$/.test(email))return response({success:false,error:"Enter a valid email address."},400,origin);
+   if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return response({success:false,error:"Enter a valid email address."},400,origin);
    const rows=[["Name",name],["Mobile",phone],["Email",email||"Not provided"],["Project","Gadpuri Toll Residential Project"],["Location","Main Mathura Road, Gadpuri Toll Tax, Faridabad"],["Configuration",configuration||"Not specified"],["Message",message||"No additional message"],["Received At",stamp()]];
    const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-   const textBody="New Gadpuri Property Enquiry – KeyDhan\\n\\n"+rows.map(([k,v])=>k+": "+(v||"—")).join("\\n");
+   const textBody="New Gadpuri Property Enquiry – KeyDhan\n\n"+rows.map(([k,v])=>k+": "+(v||"—")).join("\n");
    const htmlBody="<h2>New Gadpuri Property Enquiry – KeyDhan</h2><table>"+rows.map(([k,v])=>"<tr><th align='left'>"+esc(k)+"</th><td>"+esc(v||"—")+"</td></tr>").join("")+"</table>";
-   try{await env.EMAIL.send({from:"hello@keydhan.com",to:"hello@keydhan.com",subject:"New Gadpuri Property Enquiry – KeyDhan",text:textBody,html:htmlBody});}
+   const boundary="kd_"+crypto.randomUUID().replace(/-/g,"");
+   const mime="From: KeyDhan <hello@keydhan.com>\r\nTo: hello@keydhan.com\r\nSubject: New Gadpuri Property Enquiry – KeyDhan\r\nMIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\""+boundary+"\"\r\n\r\n--"+boundary+"\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+textBody+"\r\n\r\n--"+boundary+"\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"+htmlBody+"\r\n\r\n--"+boundary+"--\r\n";
+   try{const {EmailMessage}=await import("cloudflare:email");await env.EMAIL.send(new EmailMessage("hello@keydhan.com","hello@keydhan.com",mime));}
    catch(emailError){console.error("Gadpuri enquiry email failed",emailError?.message||emailError);return response({success:false,error:"Email could not be sent. Please try again or contact KeyDhan."},502,origin);}
-   return response({success:true},201,origin);
+   return response({success:true,message:"Enquiry sent successfully."},201,origin);
   }
   if(path==="/api/leads"&&method==="POST"){
    const b=await req.json();if(str(b.website,200))return response({success:true},201,origin);
