@@ -23,6 +23,44 @@
 @media(max-width:850px){.gt-hero-grid,.gt-plan{grid-template-columns:1fr}.gt-visual{min-height:350px}.gt-cards{grid-template-columns:repeat(2,1fr)}.gt-amenities{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.gt-wrap{padding:0 16px}.gt-section{padding:55px 0}.gt-hero{padding:42px 0 34px}.gt-hero-grid{gap:25px}.gt-hero h1{font-size:42px}.gt-hero-copy>p{font-size:15px}.gt-visual{min-height:280px;border-radius:20px}.gt-stats-grid{grid-template-columns:repeat(2,1fr)}.gt-stat{padding:17px 8px}.gt-stat:nth-child(2){border-right:0}.gt-stat:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.07)}.gt-cards,.gt-configs,.gt-payment{grid-template-columns:1fr}.gt-amenities{grid-template-columns:repeat(2,1fr);gap:9px}.gt-amenity{padding:16px 8px}.gt-config-head{padding:20px}.gt-config-body{padding:0 20px 20px}.gt-config-body ul{gap:10px}.gt-plan-art{min-height:230px}.gt-map iframe{height:250px}.gt-map-info{align-items:flex-start;flex-direction:column}.gt-form{grid-template-columns:1fr}.gt-form textarea,.gt-form .full,.gt-form button,.gt-form .consent{grid-column:1}.gt-mobile-cta{display:flex;position:fixed;z-index:990;left:0;right:0;bottom:0;padding:10px 13px calc(10px + env(safe-area-inset-bottom));gap:9px;background:rgba(4,12,23,.96);border-top:1px solid rgba(217,184,78,.3);backdrop-filter:blur(14px)}.gt-mobile-cta a{flex:1;min-height:45px;padding:12px 8px;font-size:12px}.gt-legal{padding-bottom:70px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Premium mobile refinement */
+.gt-project-snapshot{min-height:420px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse at 82% 18%,rgba(244,223,145,.24),transparent 35%),linear-gradient(145deg,#1b3854 0%,#0a1b2d 55%,#07111f 100%)}
+.gt-snapshot-top,.gt-snapshot-bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#f4df91;font-size:10px;letter-spacing:.16em;font-weight:900}
+.gt-snapshot-number{font-size:clamp(74px,10vw,112px);font-weight:900;letter-spacing:-.08em;color:#f4df91;line-height:.95;text-shadow:0 12px 40px rgba(0,0,0,.25)}
+.gt-snapshot-number small{display:block;font-size:11px;letter-spacing:.18em;margin:12px 0 0;color:#dbe4ee}
+.gt-snapshot-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gt-snapshot-split div{padding:18px;border:1px solid rgba(244,223,145,.28);border-radius:15px;background:rgba(4,14,27,.4)}
+.gt-snapshot-split strong{display:block;font-size:34px;color:#fff}
+.gt-snapshot-split span{display:block;color:#c2cedc;font-size:12px;margin-top:4px}
+.gt-snapshot-bottom{padding-top:18px;border-top:1px solid rgba(244,223,145,.24)}
+.gt-snapshot-bottom b{color:#fff;font-size:11px;letter-spacing:.08em}
+.gt-project-snapshot>p{margin:12px 0 0;color:#9eafc2;font-size:11px;line-height:1.55}
+.gt-brochure-index{min-height:300px;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:24px;background:linear-gradient(145deg,#f4ecd9,#d9ceb4);color:#142a3c}
+.gt-brochure-index strong{display:flex;flex-direction:column;justify-content:center;min-height:92px;padding:16px;border:1px solid rgba(20,42,60,.3);border-radius:12px;background:rgba(255,255,255,.38);font-size:22px}
+.gt-brochure-index strong small{font-size:9px;letter-spacing:.13em;margin-top:8px}
+.gt-brochure-mark,.gt-brochure-foot{grid-column:1/-1;font-size:9px;letter-spacing:.15em;font-weight:900;color:#45576a}
+.gt-brochure-foot{align-self:end}
+.gt-amenities-verified{grid-template-columns:repeat(4,1fr)}
+.gt-amenities-verified .gt-amenity{min-height:128px;display:flex;flex-direction:column;justify-content:center}
+.gt-mobile-cta{box-shadow:0 -12px 30px rgba(0,0,0,.22)}
+@media(max-width:850px){.gt-project-snapshot{min-height:330px}.gt-amenities-verified{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+ .gt-hero{padding:34px 0 27px}.gt-hero-grid{gap:20px}.gt-hero h1{font-size:clamp(35px,9vw,41px);line-height:1.06}
+ .gt-hero-copy>p{font-size:14px;line-height:1.65}.gt-location{font-size:11px;line-height:1.45;border-radius:14px}
+ .gt-tags{gap:7px;margin:16px 0}.gt-tags span{font-size:10px;padding:7px 9px}
+ .gt-actions{gap:8px;margin-top:18px}.gt-btn{min-height:44px;padding:11px 13px;font-size:12px}
+ .gt-project-snapshot{min-height:290px;padding:21px}.gt-snapshot-number{font-size:72px}
+ .gt-snapshot-split div{padding:13px}.gt-snapshot-split strong{font-size:27px}
+ .gt-section{padding:43px 0}.gt-heading{margin-bottom:25px}.gt-heading h2{font-size:28px}.gt-heading p{font-size:14px;line-height:1.65}
+ .gt-stat strong{font-size:21px}.gt-stat span{font-size:10px;line-height:1.4}
+ .gt-config-head h3{font-size:24px}.gt-price{font-size:17px}.gt-config-body li{font-size:12px}
+ .gt-brochure-index{min-height:235px;padding:15px;gap:8px}.gt-brochure-index strong{min-height:74px;font-size:18px;padding:11px}
+ .gt-plan-copy h3{font-size:22px}.gt-plan-copy p,.gt-plan-copy ul{font-size:13px;line-height:1.7}
+ .gt-mobile-cta{padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}
+ .gt-mobile-cta a{min-height:42px;padding:10px 7px;font-size:11px;border-radius:10px}
+ .gt-legal{padding-bottom:65px}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Gadpuri Toll Residential Project, Faridabad","url":"https://keydhan.com/properties/gadpuri-toll-residential-project/","description":"Project information for 2 BHK and 3 BHK residential apartments near Gadpuri Toll Tax on Main Mathura Road, Faridabad.","isPartOf":{"@id":"https://keydhan.com/#website"},"about":{"@id":"https://keydhan.com/#organization"},"inLanguage":"en-IN"}
@@ -41,10 +79,13 @@
    <div class="gt-tags"><span>2 BHK · 960 Sq. Ft.</span><span>3 BHK · 1,372 Sq. Ft.</span><span>12 Towers shown in brochure</span></div>
    <div class="gt-actions"><a class="gt-btn primary" href="#enquiry">Enquire About This Project ↗</a><a class="gt-btn outline" href="#configurations">Explore Floor Plans ↓</a></div>
   </div>
-  <div class="gt-visual" role="img" aria-label="Illustrative architectural artwork representing a residential tower development">
-   <div class="gt-sun"></div><div class="gt-visual-caption"><span>Gadpuri Toll · Faridabad</span><span>Residential Concept Visual</span></div>
-   <div class="gt-city"><div class="gt-tower"></div><div class="gt-tower"></div><div class="gt-tower"></div><div class="gt-tower"></div><div class="gt-tower"></div><div class="gt-podium"></div></div>
-  </div>
+  <aside class="gt-visual gt-project-snapshot" aria-label="Project information snapshot">
+   <div class="gt-snapshot-top"><span>PROJECT SNAPSHOT</span><span>GADPURI · FARIDABAD</span></div>
+   <div class="gt-snapshot-number">12 <small>TOWERS SHOWN IN BROCHURE</small></div>
+   <div class="gt-snapshot-split"><div><strong>06</strong><span>2 BHK Towers</span></div><div><strong>06</strong><span>3 BHK Towers</span></div></div>
+   <div class="gt-snapshot-bottom"><span>MAIN MATHURA ROAD</span><b>2 &amp; 3 BHK RESIDENCES</b></div>
+   <p>Project information reproduced from supplied marketing material. Final details to be verified with the developer.</p>
+  </aside>
  </div>
 </section>
 <section class="gt-stats"><div class="gt-wrap gt-stats-grid">
@@ -72,15 +113,21 @@
 <section class="gt-section"><div class="gt-wrap">
  <div class="gt-heading"><span class="gt-kicker">LAYOUT & PLANNING</span><h2>Thoughtful <span class="gt-gold">Apartment Layouts</span></h2><p>Floor-plan drawings are included in the supplied brochure. The highlights below summarise the room configuration shown on those drawings.</p></div>
  <div class="gt-plan">
-  <div class="gt-plan-art" aria-label="Illustrative apartment layout diagram"><svg viewBox="0 0 600 340" role="img" aria-label="Illustrative two bedroom apartment layout"><rect x="20" y="20" width="560" height="300" fill="#f8f4e9" stroke="#24384a" stroke-width="8"/><rect x="35" y="35" width="160" height="105" fill="#e7dfce" stroke="#24384a" stroke-width="5"/><rect x="205" y="35" width="190" height="105" fill="#eee5d2" stroke="#24384a" stroke-width="5"/><rect x="405" y="35" width="160" height="105" fill="#e7dfce" stroke="#24384a" stroke-width="5"/><rect x="35" y="150" width="160" height="155" fill="#e7dfce" stroke="#24384a" stroke-width="5"/><rect x="205" y="150" width="190" height="155" fill="#f0e8d8" stroke="#24384a" stroke-width="5"/><rect x="405" y="150" width="160" height="155" fill="#e7dfce" stroke="#24384a" stroke-width="5"/><g fill="#293d50" font-family="Arial" font-size="17" font-weight="bold" text-anchor="middle"><text x="115" y="92">BEDROOM</text><text x="300" y="92">KITCHEN</text><text x="485" y="92">TOILET</text><text x="115" y="230">BEDROOM</text><text x="300" y="230">LIVING / DINING</text><text x="485" y="230">BALCONY</text></g><g stroke="#b99a4d" stroke-width="3" fill="none"><path d="M55 120h120M225 120h150M425 120h120M55 285h120M425 285h120"/></g></svg></div>
-  <div class="gt-plan-copy"><h3>2 BHK & 3 BHK Floor Plans</h3><p>The brochure includes individual unit floor plans and typical floor arrangements for both configurations, including lift lobby, services and common passage areas.</p><ul><li>2 BHK unit plan – brochure page 2</li><li>2 BHK typical floor arrangement – brochure page 3</li><li>3 BHK unit plan – brochure page 4</li><li>3 BHK typical floor arrangement – brochure page 5</li></ul><p class="gt-note">The diagram shown here is an illustrative layout guide, not the architect's approved floor plan. Refer to the developer's original drawings for exact dimensions.</p></div>
+  <div class="gt-plan-art gt-brochure-index" aria-label="Original floor-plan pages referenced in the supplied brochure">
+   <span class="gt-brochure-mark">KEYDHAN · FLOOR PLAN GUIDE</span>
+   <strong>2 BHK <small>UNIT PLAN</small></strong><strong>2 BHK <small>TYPICAL FLOOR</small></strong>
+   <strong>3 BHK <small>UNIT PLAN</small></strong><strong>3 BHK <small>TYPICAL FLOOR</small></strong>
+   <span class="gt-brochure-foot">REFER TO ORIGINAL DEVELOPER DRAWINGS FOR DIMENSIONS</span>
+  </div>
+  <div class="gt-plan-copy"><h3>Original 2 BHK &amp; 3 BHK Drawings</h3><p>The supplied brochure lists four separate drawings, so each configuration can be reviewed at unit-plan and typical-floor level.</p><ul><li>2 BHK unit plan – brochure page 2</li><li>2 BHK typical floor arrangement – brochure page 3</li><li>3 BHK unit plan – brochure page 4</li><li>3 BHK typical floor arrangement – brochure page 5</li></ul><p class="gt-note">The original architectural drawings—not a recreated illustration—must be used to confirm room sizes, dimensions, orientation and final layout. Ask KeyDhan for the brochure pages.</p><a class="gt-btn outline" href="#enquiry">Request Original Floor Plans ↗</a></div>
  </div>
 </div></section>
 <section class="gt-section alt"><div class="gt-wrap">
  <div class="gt-heading"><span class="gt-kicker">LIFESTYLE</span><h2>Project <span class="gt-gold">Amenities</span></h2><p>Facilities and common areas represented in the supplied master plan and promotional material.</p></div>
- <div class="gt-amenities">
-  <div class="gt-amenity"><b>🏊</b><span>Swimming Pool</span></div><div class="gt-amenity"><b>🏛️</b><span>Club House</span></div><div class="gt-amenity"><b>🌿</b><span>Podium Garden</span></div><div class="gt-amenity"><b>🛝</b><span>Kids Play Area</span></div><div class="gt-amenity"><b>🛡️</b><span>24×7 Security (as stated)</span></div><div class="gt-amenity"><b>🚗</b><span>Ample Parking (as stated)</span></div><div class="gt-amenity"><b>🌱</b><span>Green Landscape</span></div><div class="gt-amenity"><b>🏬</b><span>Commercial Frontage</span></div>
+ <div class="gt-amenities gt-amenities-verified">
+  <div class="gt-amenity"><b>🌿</b><span>Podium Garden · shown in plan</span></div><div class="gt-amenity"><b>🏬</b><span>Commercial Frontage</span></div><div class="gt-amenity"><b>🚗</b><span>Reserved Covered Parking</span></div><div class="gt-amenity"><b>🏙️</b><span>12 Residential Towers · shown in brochure</span></div>
  </div>
+ <p class="gt-note" style="margin-top:16px">Only features identifiable in the supplied promotional material are listed here. Other facilities, if any, should be confirmed from the developer's approved specifications.</p>
 </div></section>
 <section class="gt-section"><div class="gt-wrap">
  <div class="gt-heading"><span class="gt-kicker">PRICE INFORMATION</span><h2>Indicative Price & <span class="gt-gold">Inclusions</span></h2><p>Commercial information below is transcribed from the supplied brochure and should be checked against the current written quotation.</p></div>
