@@ -94,6 +94,15 @@
  .gt-table tr:last-child td:last-child{border-bottom:0}
 }
 </style>
+<style id="gt-lightbox-styles">
+.gt-lightbox{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(2,8,18,.96);backdrop-filter:blur(10px)}
+.gt-lightbox.is-open{display:flex}
+.gt-lightbox img{display:block;max-width:min(96vw,1400px);max-height:88vh;width:auto;height:auto;object-fit:contain;border:1px solid rgba(217,184,78,.5);border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.55);background:#071321}
+.gt-lightbox-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:46px;height:46px;border:1px solid rgba(244,217,120,.65);border-radius:50%;background:#0d1d32;color:#f4d978;font-size:30px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.gt-lightbox-caption{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;color:#f4df91;font-size:13px;font-weight:700;pointer-events:none}
+body.gt-lightbox-open{overflow:hidden}
+@media(max-width:600px){.gt-lightbox{padding:14px}.gt-lightbox img{max-width:96vw;max-height:82vh;border-radius:9px}.gt-lightbox-close{top:max(14px,env(safe-area-inset-top));right:14px}}
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Gadpuri Toll Residential Project, Faridabad","url":"https://keydhan.com/properties/gadpuri-toll-residential-project/","description":"Project information for 2 BHK and 3 BHK residential apartments near Gadpuri Toll Tax on Main Mathura Road, Faridabad.","isPartOf":{"@id":"https://keydhan.com/#website"},"about":{"@id":"https://keydhan.com/#organization"},"inLanguage":"en-IN"}
 </script>
@@ -200,6 +209,13 @@
 </div></section>
 </main>
 <div class="gt-mobile-cta"><a class="gt-btn outline" href="https://wa.me/?text=I%27m%20interested%20in%20the%20Gadpuri%20Toll%20Residential%20Project%20listed%20on%20KeyDhan.%20Please%20share%20details." target="_blank" rel="noopener">WhatsApp</a><a class="gt-btn primary" href="#enquiry">Enquire Now</a></div>
+
+<div class="gt-lightbox" id="gtLightbox" role="dialog" aria-modal="true" aria-label="Floor plan image viewer">
+ <button class="gt-lightbox-close" id="gtLightboxClose" type="button" aria-label="Close image">×</button>
+ <img id="gtLightboxImage" alt="">
+ <div class="gt-lightbox-caption" id="gtLightboxCaption"></div>
+</div>
+
 <div data-keydhan-footer></div>
 <script src="/footer.js?v=20261209-fraud-alert-v2"></script>
 <script src="/site-header.js?v=20261105-loan-services-nav-v2" defer></script>
@@ -219,6 +235,28 @@
   catch(error){button.disabled=!consent.checked;button.textContent='Submit Property Enquiry ↗';alert(error.message||'Unable to submit enquiry. Please try again.');}
  });
  const shareUrl=location.href;const wa=document.querySelector('.gt-mobile-cta a[href^="https://wa.me"]');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent('I am interested in the Gadpuri Toll Residential Project listed on KeyDhan. Please share details: '+shareUrl);
+})();
+</script>
+
+<script id="gt-lightbox-script">
+(function(){
+ const viewer=document.getElementById('gtLightbox'),photo=document.getElementById('gtLightboxImage'),caption=document.getElementById('gtLightboxCaption'),close=document.getElementById('gtLightboxClose');
+ if(!viewer||!photo||!close)return;
+ function hide(){viewer.classList.remove('is-open');document.body.classList.remove('gt-lightbox-open');photo.removeAttribute('src');}
+ document.querySelectorAll('.gt-plan-image a').forEach(link=>{
+  link.removeAttribute('target');
+  link.addEventListener('click',function(event){
+   event.preventDefault();
+   const thumb=this.querySelector('img');
+   photo.src=this.href;
+   photo.alt=thumb?thumb.alt:'Gadpuri project floor plan';
+   caption.textContent=thumb?thumb.alt:'Gadpuri project floor plan';
+   viewer.classList.add('is-open');document.body.classList.add('gt-lightbox-open');close.focus();
+  });
+ });
+ close.addEventListener('click',hide);
+ viewer.addEventListener('click',event=>{if(event.target===viewer)hide();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&viewer.classList.contains('is-open'))hide();});
 })();
 </script>
 </body></html>
