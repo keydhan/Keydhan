@@ -76,6 +76,23 @@
 .gt-plan-image figcaption span{color:#b9c5d4;font-size:10px;white-space:nowrap}
 @media(max-width:850px){.gt-hero-photo{aspect-ratio:1.15/1;min-height:0}}
 @media(max-width:600px){.gt-hero-photo{aspect-ratio:1.08/1;border-radius:18px}.gt-plan-gallery{gap:9px}.gt-plan-image{border-radius:12px}.gt-plan-image figcaption{padding:9px 8px;display:block;font-size:11px}.gt-plan-image figcaption span{display:block;margin-top:4px}}
+
+/* Mobile price panel: readable without horizontal scrolling */
+@media(max-width:600px){
+ .gt-table-wrap{overflow:visible;border:0;background:transparent}
+ .gt-table{display:block;width:100%;min-width:0;border:0;border-spacing:0;background:transparent}
+ .gt-table thead{display:none}
+ .gt-table tbody{display:grid;gap:14px}
+ .gt-table tr{display:block;overflow:hidden;border:1px solid rgba(217,184,78,.38);border-radius:17px;background:linear-gradient(145deg,#132944,#09182a);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+ .gt-table td{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.075);font-size:13px;line-height:1.45;text-align:right}
+ .gt-table td:before{content:"";flex:0 0 43%;max-width:43%;text-align:left;color:#f4df91;font-size:11px;line-height:1.45;font-weight:800}
+ .gt-table td:nth-child(1):before{content:"CONFIGURATION"}
+ .gt-table td:nth-child(2):before{content:"BROCHURE PRICE"}
+ .gt-table td:nth-child(3):before{content:"UNIT-WISE PRICE"}
+ .gt-table td:nth-child(4):before{content:"PLC"}
+ .gt-table td:first-child{background:rgba(217,184,78,.075);color:#f4df91;font-weight:850;font-size:14px}
+ .gt-table tr:last-child td:last-child{border-bottom:0}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"Gadpuri Toll Residential Project, Faridabad","url":"https://keydhan.com/properties/gadpuri-toll-residential-project/","description":"Project information for 2 BHK and 3 BHK residential apartments near Gadpuri Toll Tax on Main Mathura Road, Faridabad.","isPartOf":{"@id":"https://keydhan.com/#website"},"about":{"@id":"https://keydhan.com/#organization"},"inLanguage":"en-IN"}
