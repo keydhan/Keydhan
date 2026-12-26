@@ -63,10 +63,9 @@
 }
 
 /* Real brochure imagery */
-.gt-hero-photo{min-height:0;aspect-ratio:4/5;background:#0a1728;border-radius:24px;position:relative;display:block}
-.gt-hero-photo img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:center;border-radius:inherit}
-.gt-photo-label{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border:1px solid rgba(244,223,145,.4);border-radius:12px;background:rgba(5,15,28,.82);backdrop-filter:blur(8px);color:#f4df91;font-size:10px;letter-spacing:.12em;font-weight:900}
-.gt-photo-label b{color:#fff;font-size:10px}
+.gt-hero-photo{min-height:0;aspect-ratio:auto;background:#0a1728;border-radius:24px;position:relative;display:block;overflow:hidden}
+.gt-hero-photo img{display:block;width:100%;height:auto;min-height:0;object-fit:contain;object-position:center;border-radius:inherit}
+.gt-photo-label{display:none}
 .gt-plan-gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
 .gt-plan-image{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:#f2ead8;box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .gt-plan-image a{display:block;aspect-ratio:1.2/1;overflow:hidden}
@@ -97,7 +96,6 @@
   </div>
   <aside class="gt-visual gt-hero-photo" aria-label="Gadpuri residential project brochure banner">
    <img src="/properties/gadpuri-toll-residential-project/assets/gadpuri-project-banner.webp" alt="Gadpuri residential project promotional banner showing the 2 BHK and 3 BHK options" fetchpriority="high">
-   <div class="gt-photo-label"><span>KEYDHAN PROJECT FEATURE</span><b>GADPURI · FARIDABAD</b></div>
   </aside>
  </div>
 </section>
