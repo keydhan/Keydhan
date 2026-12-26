@@ -986,3 +986,28 @@ footer.site-footer{padding:clamp(34px,5vw,52px) 18px;color:#9ca3af;border-top:1p
     padding-top: 18px;
   }
 }
+
+
+/* Featured property card — premium mobile-first finish */
+#properties #featuredProperties .home-property-card{border:1px solid rgba(232,199,91,.38);border-radius:22px;overflow:hidden;background:linear-gradient(155deg,#10223a 0%,#081525 58%,#050d19 100%);box-shadow:0 18px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.04)}
+#properties #featuredProperties .home-property-visual{height:clamp(185px,28vw,245px);border-bottom:1px solid rgba(232,199,91,.28);position:relative}
+#properties #featuredProperties .home-property-visual:before{content:"";position:absolute;inset:45% 0 0;z-index:1;background:linear-gradient(180deg,transparent,rgba(3,10,20,.38));pointer-events:none}
+#properties #featuredProperties .home-property-visual .visual-brand{top:15px;left:16px;padding:7px 10px;border-radius:30px;background:rgba(3,10,20,.68);border:1px solid rgba(244,215,122,.28);letter-spacing:.18em;font-size:9px}
+#properties #featuredProperties .home-property-body{padding:19px 19px 18px}
+#properties #featuredProperties .home-property-title{margin:0 0 8px;font-size:clamp(18px,4.4vw,22px);line-height:1.28}
+#properties #featuredProperties .home-property-title a{color:#f5d978;text-decoration:none;border:0;text-shadow:0 2px 14px rgba(212,175,55,.12)}
+#properties #featuredProperties .home-property-title a:hover,#properties #featuredProperties .home-property-title a:focus-visible{color:#fff0ad;text-decoration:none}
+#properties #featuredProperties .home-property-price{color:#fff;font-size:clamp(23px,5vw,27px);font-weight:850;letter-spacing:-.035em;margin:2px 0 10px}
+#properties #featuredProperties .home-property-location{font-size:13px;line-height:1.55;margin-bottom:13px;color:#c8d3e2}
+#properties #featuredProperties .home-property-tags{gap:7px;margin-bottom:13px}
+#properties #featuredProperties .home-property-tags span{font-size:11px;padding:6px 11px;letter-spacing:.01em}
+#properties #featuredProperties .home-property-detail{color:#e1e9f4;background:rgba(148,163,184,.1);border:1px solid rgba(190,205,225,.2)}
+#properties #featuredProperties .home-property-badge{color:#f8df83;background:rgba(212,175,55,.14);border:1px solid rgba(232,199,91,.42)}
+#properties #featuredProperties .home-property-description{color:#aebdd0;font-size:13px;line-height:1.65;-webkit-line-clamp:3;margin-bottom:17px}
+#properties #featuredProperties .home-property-actions{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;margin-top:auto}
+#properties #featuredProperties .home-property-details-link,#properties #featuredProperties .home-property-enquire{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 10px;border-radius:13px;font-size:13px;font-weight:800;text-decoration:none;line-height:1.2;white-space:nowrap}
+#properties #featuredProperties .home-property-details-link{color:#f4d66e;border:1px solid rgba(232,199,91,.48);background:linear-gradient(145deg,rgba(20,39,62,.92),rgba(7,17,31,.96))}
+#properties #featuredProperties .home-property-details-link:hover{background:#172b43;border-color:#e8c75b}
+#properties #featuredProperties .home-property-enquire{margin:0;background:linear-gradient(135deg,#f5dc79,#d4af37);color:#101722;border:1px solid rgba(255,238,171,.65);box-shadow:0 8px 20px rgba(212,175,55,.16)}
+#properties #featuredProperties .home-property-actions a:focus-visible,#properties #featuredProperties .home-property-actions button:focus-visible{outline:2px solid #fff0ad;outline-offset:3px}
+@media(max-width:600px){#properties #featuredProperties .home-property-visual{height:190px}#properties #featuredProperties .home-property-body{padding:16px 15px 15px}#properties #featuredProperties .home-property-title{font-size:19px}#properties #featuredProperties .home-property-price{font-size:24px}#properties #featuredProperties .home-property-location{font-size:12px}#properties #featuredProperties .home-property-tags span{font-size:10px;padding:6px 9px}#properties #featuredProperties .home-property-description{font-size:12px}#properties #featuredProperties .home-property-details-link,#properties #featuredProperties .home-property-enquire{min-height:46px;font-size:12px;padding:10px 7px}}
