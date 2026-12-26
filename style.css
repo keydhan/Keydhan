@@ -1011,3 +1011,29 @@ footer.site-footer{padding:clamp(34px,5vw,52px) 18px;color:#9ca3af;border-top:1p
 #properties #featuredProperties .home-property-enquire{margin:0;background:linear-gradient(135deg,#f5dc79,#d4af37);color:#101722;border:1px solid rgba(255,238,171,.65);box-shadow:0 8px 20px rgba(212,175,55,.16)}
 #properties #featuredProperties .home-property-actions a:focus-visible,#properties #featuredProperties .home-property-actions button:focus-visible{outline:2px solid #fff0ad;outline-offset:3px}
 @media(max-width:600px){#properties #featuredProperties .home-property-visual{height:190px}#properties #featuredProperties .home-property-body{padding:16px 15px 15px}#properties #featuredProperties .home-property-title{font-size:19px}#properties #featuredProperties .home-property-price{font-size:24px}#properties #featuredProperties .home-property-location{font-size:12px}#properties #featuredProperties .home-property-tags span{font-size:10px;padding:6px 9px}#properties #featuredProperties .home-property-description{font-size:12px}#properties #featuredProperties .home-property-details-link,#properties #featuredProperties .home-property-enquire{min-height:46px;font-size:12px;padding:10px 7px}}
+
+
+/* Fix default blue browser link styling in homepage featured property cards */
+#properties #featuredProperties .home-property-title a,
+#properties #featuredProperties .home-property-title a:visited {
+  color: #f4d66e !important;
+  text-decoration: none !important;
+  text-decoration-color: transparent !important;
+  text-underline-offset: 4px;
+  transition: color .2s ease, text-shadow .2s ease;
+}
+#properties #featuredProperties .home-property-title a:hover,
+#properties #featuredProperties .home-property-title a:focus-visible {
+  color: #ffe9a0 !important;
+  text-decoration: none !important;
+  text-shadow: 0 0 14px rgba(244,214,110,.24);
+}
+#properties #featuredProperties .home-property-details-link,
+#properties #featuredProperties .home-property-details-link:visited {
+  color: #f4d66e !important;
+  text-decoration: none !important;
+}
+#properties #featuredProperties .home-property-details-link:hover {
+  color: #fff0ad !important;
+  text-decoration: none !important;
+}
