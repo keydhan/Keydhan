@@ -175,7 +175,7 @@
   <input id="gtEmail" class="full" name="email" type="email" placeholder="Email Address (Optional)" autocomplete="email" maxlength="254">
   <select id="gtChoice" class="full" name="configuration"><option value="">Interested Configuration (Optional)</option><option>2 BHK</option><option>3 BHK</option><option>Both / Need Guidance</option></select>
   <textarea id="gtMessage" name="message" placeholder="Your message (Optional)"></textarea>
-  <label class="consent"><input id="gtConsent" type="checkbox" required><span>I have read the <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>, <a href="/terms-and-conditions.html" target="_blank" rel="noopener">Terms & Conditions</a> and <a href="/disclaimer.html" target="_blank" rel="noopener">Disclaimer</a>. I agree that KeyDhan may use my details to respond to this enquiry and share relevant details with the concerned property contact for that purpose.</span></label>
+  <label class="consent"><input id="gtConsent" type="checkbox" required><span>I have read the <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>, <a href="/terms-and-conditions.html" target="_blank" rel="noopener">Terms & Conditions</a> and <a href="/disclaimer.html" target="_blank" rel="noopener">Disclaimer</a>. I agree that my details may be sent to KeyDhan by email solely to respond to this property enquiry.</span></label>
   <button class="gt-btn primary" id="gtSubmit" type="submit" disabled>Submit Property Enquiry ↗</button>
  </form><div class="gt-success" id="gtSuccess" role="status" aria-live="polite">Thank you. Your enquiry has been submitted successfully.</div>
  </div>
@@ -196,9 +196,9 @@
   if(!/^[6-9][0-9]{9}$/.test(mobile)){document.getElementById('gtMobile').setCustomValidity('Enter a valid 10-digit Indian mobile number.');document.getElementById('gtMobile').reportValidity();return;}
   document.getElementById('gtMobile').setCustomValidity('');
   const details='Project: Gadpuri Toll Residential Project\nLocation: Main Mathura Road, Gadpuri Toll Tax, Faridabad\nConfiguration: '+(configuration||'Not specified')+'\nCustomer message: '+(message||'No additional message');
-  const payload={name,mobile,email,interest:'Property Enquiry',propertyId:'gadpuri-toll-residential-project',city:'Faridabad',message:details,consentAccepted:true,consentPurpose:'Responding to this property enquiry and related follow-up',consentAt:new Date().toISOString(),privacyPolicyUrl:'https://keydhan.com/privacy-policy.html'};
+  const payload={name,mobile,email,configuration,message:details,website:''};
   button.disabled=true;button.textContent='Submitting…';
-  try{const response=await fetch('https://admin-api.keydhan.com/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Unable to submit enquiry. Please try again.');submitted=true;form.reset();form.style.display='none';success.classList.add('show');}
+  try{const response=await fetch('https://admin-api.keydhan.com/api/property-enquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Unable to submit enquiry. Please try again.');submitted=true;form.reset();form.style.display='none';success.classList.add('show');}
   catch(error){button.disabled=!consent.checked;button.textContent='Submit Property Enquiry ↗';alert(error.message||'Unable to submit enquiry. Please try again.');}
  });
  const shareUrl=location.href;const wa=document.querySelector('.gt-mobile-cta a[href^="https://wa.me"]');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent('I am interested in the Gadpuri Toll Residential Project listed on KeyDhan. Please share details: '+shareUrl);
