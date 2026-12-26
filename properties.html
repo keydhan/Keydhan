@@ -128,6 +128,34 @@ main > .key3d:empty,
     <h1 id="pageTitle">Explore Properties</h1>
     <p>Discover the latest published properties from KeyDhan. New listings and updates appear here as soon as they are published.</p>
   </section>
+  <section class="gt-featured-project" aria-label="Featured residential project">
+    <style>
+      .gt-featured-project{max-width:1240px;margin:18px auto 30px;padding:0 24px}
+      .gt-featured-inner{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;overflow:hidden;padding:26px;border:1px solid rgba(212,175,55,.38);border-radius:22px;background:radial-gradient(ellipse at 80% 0,rgba(212,175,55,.15),transparent 42%),linear-gradient(125deg,#10243d,#071321 75%);box-shadow:0 18px 42px rgba(0,0,0,.18)}
+      .gt-featured-inner h2{color:#f2d777;font-size:clamp(24px,3vw,34px);line-height:1.15;margin:10px 0}
+      .gt-featured-inner p{color:#bdc9d8;line-height:1.65;font-size:14px;margin:0}
+      .gt-featured-label{color:#f0d675;font-size:10px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+      .gt-featured-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+      .gt-featured-pills span{font-size:11px;font-weight:750;color:#f3df9b;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.08);border-radius:99px;padding:7px 10px}
+      .gt-featured-visual{height:190px;border:1px solid rgba(212,175,55,.22);border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(180deg,#263e60 0%,#d9a25c 52%,#102538 53%,#071321 100%);display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:0 22px}
+      .gt-featured-visual i{display:block;width:15%;height:78%;border:1px solid #e6ca7e;background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,224,139,.55) 14px 15px),linear-gradient(90deg,#213c58,#6c7882,#142a40);position:relative}
+      .gt-featured-visual i:nth-child(2),.gt-featured-visual i:nth-child(4){height:92%}
+      .gt-featured-visual:after{content:"PODIUM GARDEN  ·  RESIDENTIAL TOWERS";position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#ffe9a9;font-size:9px;letter-spacing:.12em;font-weight:900}
+      .gt-featured-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+      .gt-featured-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:11px 15px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800}
+      .gt-featured-primary{background:linear-gradient(135deg,#f2d879,#c59d31);color:#101722}
+      .gt-featured-secondary{border:1px solid rgba(212,175,55,.4);color:#f2d879}
+      @media(max-width:700px){.gt-featured-project{padding:0 15px;margin:12px auto 22px}.gt-featured-inner{grid-template-columns:1fr;padding:19px;gap:17px}.gt-featured-visual{height:155px;grid-row:1}.gt-featured-inner h2{font-size:26px}}
+    </style>
+    <div class="gt-featured-inner">
+      <div><span class="gt-featured-label">Featured Project · Faridabad</span><h2>Gadpuri Toll Residential Project</h2>
+        <p>Explore 2 BHK &amp; 3 BHK apartment configurations on Main Mathura Road, near Gadpuri Toll Tax.</p>
+        <div class="gt-featured-pills"><span>2 BHK · 960 Sq. Ft.</span><span>3 BHK · 1,372 Sq. Ft.</span><span>12 Towers shown</span></div>
+        <div class="gt-featured-actions"><a class="gt-featured-primary" href="/properties/gadpuri-toll-residential-project/">Explore Project Details ↗</a><a class="gt-featured-secondary" href="/properties/gadpuri-toll-residential-project/#enquiry">Enquire Now</a></div>
+      </div>
+      <div class="gt-featured-visual" role="img" aria-label="Illustrative residential tower artwork"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
   <section class="properties-wrap" aria-label="Published properties">
     <div class="properties-toolbar">
       <div id="propertyStatus" class="properties-count" role="status" aria-live="polite">Loading latest properties…</div>
