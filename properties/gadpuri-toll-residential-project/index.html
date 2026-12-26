@@ -118,7 +118,7 @@ body.gt-lightbox-open{overflow:hidden}
    <p>Explore a proposed residential development featuring 2 BHK and 3 BHK apartment configurations on Main Mathura Road, near Gadpuri Toll Tax, Faridabad.</p>
    <div class="gt-location">⌖ &nbsp; Main Mathura Road · Gadpuri Toll Tax · Faridabad</div>
    <div class="gt-tags"><span>2 BHK · 960 Sq. Ft.</span><span>3 BHK · 1,372 Sq. Ft.</span><span>12 Towers shown in brochure</span></div>
-   <div class="gt-actions"><a class="gt-btn primary" href="#enquiry">Enquire About This Project ↗</a><a class="gt-btn outline" href="#configurations">Explore Floor Plans ↓</a></div>
+   <div class="gt-actions"><a class="gt-btn primary" href="#enquiry">Enquire About This Project ↗</a><a class="gt-btn outline" href="#configurations">Explore Floor Plans ↓</a><a class="gt-btn outline gt-share-whatsapp" href="https://wa.me/?text=Gadpuri%20Toll%20Residential%20Project%20-%202%20%26%203%20BHK%20homes%20on%20Main%20Mathura%20Road%2C%20Faridabad.%20https%3A%2F%2Fkeydhan.com%2Fproperties%2Fgadpuri-toll-residential-project%2F" target="_blank" rel="noopener">Share on WhatsApp ↗</a></div>
   </div>
   <aside class="gt-visual gt-hero-photo" aria-label="Gadpuri residential project brochure banner">
    <img src="/properties/gadpuri-toll-residential-project/assets/gadpuri-project-banner.webp" alt="Gadpuri residential project promotional banner showing the 2 BHK and 3 BHK options" fetchpriority="high">
@@ -219,7 +219,7 @@ body.gt-lightbox-open{overflow:hidden}
  <p class="gt-legal">KeyDhan is a property listing and lead-generation platform and is not the developer or seller of this project. Project details on this page are based on marketing material supplied to KeyDhan and have not been independently verified. No RERA registration details were included in the supplied brochure. Please verify applicable RERA registration, approvals, title, sanctioned plans, specifications, area, price, taxes, charges, payment terms, availability, possession commitments and the developer's bank details directly from official documents before making any payment or commitment. Images and illustrative graphics are representational; actual development may differ. This page is not an offer, allotment or guarantee of sale, possession, returns or appreciation. Enquiry submission is free and is not a booking.</p>
 </div></section>
 </main>
-<div class="gt-mobile-cta"><a class="gt-btn outline" href="https://wa.me/?text=I%27m%20interested%20in%20the%20Gadpuri%20Toll%20Residential%20Project%20listed%20on%20KeyDhan.%20Please%20share%20details." target="_blank" rel="noopener">WhatsApp</a><a class="gt-btn primary" href="#enquiry">Enquire Now</a></div>
+<div class="gt-mobile-cta"><a class="gt-btn outline" href="https://wa.me/?text=Gadpuri%20Toll%20Residential%20Project%20%7C%202%20%26%203%20BHK%20%7C%20Main%20Mathura%20Road%2C%20Faridabad.%20View%20details%3A%20https%3A%2F%2Fkeydhan.com%2Fproperties%2Fgadpuri-toll-residential-project%2F" target="_blank" rel="noopener">Share on WhatsApp</a><a class="gt-btn primary" href="#enquiry">Enquire Now</a></div>
 
 <div class="gt-lightbox" id="gtLightbox" role="dialog" aria-modal="true" aria-label="Floor plan image viewer">
  <button class="gt-lightbox-close" id="gtLightboxClose" type="button" aria-label="Close image">×</button>
@@ -245,7 +245,7 @@ body.gt-lightbox-open{overflow:hidden}
   try{const response=await fetch('https://admin-api.keydhan.com/api/property-enquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Unable to submit enquiry. Please try again.');submitted=true;form.reset();form.style.display='none';success.classList.add('show');}
   catch(error){button.disabled=!consent.checked;button.textContent='Submit Property Enquiry ↗';alert(error.message||'Unable to submit enquiry. Please try again.');}
  });
- const shareUrl=location.href;const wa=document.querySelector('.gt-mobile-cta a[href^="https://wa.me"]');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent('I am interested in the Gadpuri Toll Residential Project listed on KeyDhan. Please share details: '+shareUrl);
+ const shareUrl='https://keydhan.com/properties/gadpuri-toll-residential-project/';const shareText='Gadpuri Toll Residential Project | 2 & 3 BHK homes on Main Mathura Road, Faridabad. View project details: '+shareUrl;document.querySelectorAll('.gt-share-whatsapp,.gt-mobile-cta a[href^="https://wa.me"]').forEach(link=>{link.href='https://wa.me/?text='+encodeURIComponent(shareText);});
 })();
 </script>
 
