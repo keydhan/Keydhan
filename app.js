@@ -599,7 +599,7 @@ console.log("KeyDhan™ V20.1 Loaded");
    const isGadpuri=p=>String(p.slug||"").toLowerCase()==="gadpuri-toll-residential-project"||String(p.title||"").toLowerCase().includes("gadpuri toll residential");
    const published=props.filter(p=>String(p.status||"published").toLowerCase()==="published");
    const combined=[...manualProperties.filter(m=>!published.some(isGadpuri)),...published];
-   const slides=combined.sort((a,b)=>dateValue(b)-dateValue(a)).slice(0,6).map(p=>String(p.title||"").toLowerCase().includes("advitya height")?{...p,price:"₹65 Lakh"}:p);let current=0;
+   const slides=combined.filter(p=>String(p.image||"").trim()).sort((a,b)=>dateValue(b)-dateValue(a)).slice(0,6).map(p=>String(p.title||"").toLowerCase().includes("advitya height")?{...p,price:"₹65 Lakh"}:p);let current=0;
    const render=()=>{grid.innerHTML=slides.length?homeCard(slides[current]):"<p>No properties available right now.</p>";if(status)status.textContent=slides.length?"Showing property "+(current+1)+" of "+slides.length+" · "+slides.length+" published":"No published properties yet";if(prev)prev.disabled=slides.length<2;if(next)next.disabled=slides.length<2;if(dots)dots.innerHTML=slides.map((p,i)=>'<button type="button" class="slider-dot'+(i===current?" active":"")+'" data-slide="'+i+'" aria-label="Show property '+(i+1)+'"></button>').join("");};
    const goTo=i=>{if(slides.length<2)return;current=(i+slides.length)%slides.length;render();};
    render();if(prev)prev.addEventListener("click",()=>goTo(current-1));if(next)next.addEventListener("click",()=>goTo(current+1));if(dots)dots.addEventListener("click",e=>{const b=e.target.closest("[data-slide]");if(b)goTo(Number(b.dataset.slide)||0);});
